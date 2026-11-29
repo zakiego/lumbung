@@ -28,6 +28,9 @@ curl -s -X PUT http://127.0.0.1:4870/v1/databases/app/branches/main/snapshot-sch
 
 Setting a schedule needs admin access. The dashboard has the same on a database's **Snapshots** tab, and the SDK has `snapshots.schedule.set`. The CLI has no command for schedules or for deleting a snapshot yet.
 
+![The Snapshots tab, with one snapshot taken by hand and the schedule](../../../../assets/docs/screenshots/snapshots-light.png)
+![The Snapshots tab, with one snapshot taken by hand and the schedule](../../../../assets/docs/screenshots/snapshots-dark.png)
+
 ## Restore
 
 Restoring never overwrites a branch. It creates a **new branch** from the snapshot. Check the new branch, then [promote](/docs/concepts/branches/#operations) it if it should become the default. That second step is always explicit.

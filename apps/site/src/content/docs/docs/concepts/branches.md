@@ -27,6 +27,9 @@ lumbung branch diff try-name-index --db app
 lumbung branch delete try-name-index --db app --yes
 ```
 
+![A database's branches in the dashboard](../../../../assets/docs/screenshots/branches-light.png)
+![A database's branches in the dashboard](../../../../assets/docs/screenshots/branches-dark.png)
+
 ## Creating a branch
 
 A new branch copies its source with SQLite's online backup, inside one read transaction. Writers on the source keep going while the copy runs, and the copy holds exactly the transactions committed when it started: never half of one.

@@ -4,7 +4,7 @@ Self-hosted SQLite databases with branches. One server holds many databases, and
 
 Website and docs: https://lumbung.zakiego.com
 
-<!-- Screenshot: add a dashboard screenshot here, e.g. docs/images/dashboard.png -->
+![The Lumbung dashboard: a workspace with three databases](apps/site/src/assets/docs/screenshots/overview-light.png)
 
 ## What it does
 

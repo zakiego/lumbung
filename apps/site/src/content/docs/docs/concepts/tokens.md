@@ -25,6 +25,9 @@ A token looks like `lmb_<id>_<secret>`. Lumbung stores only a SHA-256 hash of it
 
 The full token is printed once, as the last line. Keep it somewhere safe; Lumbung stores only a hash.
 
+![The Tokens page, listing three tokens with what each reaches and its access](../../../../assets/docs/screenshots/tokens-light.png)
+![The Tokens page, listing three tokens with what each reaches and its access](../../../../assets/docs/screenshots/tokens-dark.png)
+
 ## Scope and access
 
 A token has a **scope** and an **access** level: `read`, `write` or `admin`. The scope is a whole [workspace](/docs/concepts/workspaces/), one database (optionally one branch of it), one bucket, or [several grants](#tokens-with-several-grants), each a database or a bucket with its own level. Every one of these belongs to one workspace and reaches nothing outside it. An [instance token](#instance-tokens) belongs to no workspace and is for running the instance.

@@ -7,6 +7,9 @@ Lumbung is a server you run yourself that holds many SQLite databases. Each data
 
 SQLite is a file on one machine. Lumbung puts a server in front of many such files, so an app on another machine, a CI job or an AI agent can reach a database over HTTP with a token, and so you can copy, compare and restore a database while it keeps serving.
 
+![The Lumbung dashboard: a workspace with three databases, their size, requests and errors](../../../assets/docs/screenshots/overview-light.png)
+![The Lumbung dashboard: a workspace with three databases, their size, requests and errors](../../../assets/docs/screenshots/overview-dark.png)
+
 ## Use it when
 
 - You run several small apps and want their databases and files in one place, on a machine you control.

@@ -15,6 +15,9 @@ lumbung object ls photos/notes/
 lumbung object get photos/notes/note.txt
 ```
 
+![The photos bucket in the dashboard, with two folders](../../../../assets/docs/screenshots/bucket-light.png)
+![The photos bucket in the dashboard, with two folders](../../../../assets/docs/screenshots/bucket-dark.png)
+
 ## Buckets
 
 A bucket name is 3 to 63 lowercase letters, digits and hyphens, starting and ending with a letter or digit, so every S3 client accepts it. It is unique inside its workspace. Only an admin of the whole workspace creates and deletes buckets. A bucket can only be deleted when it holds no objects.

@@ -109,6 +109,9 @@ seq  name                      unique  origin  partial
 
 Open `http://localhost:4871/app`. The first visit asks for the service token (`echo "$LUMBUNG_TOKEN"` prints it), then your name, email and a password. Open `app`: the **Data** tab shows the row you inserted, and **Branches** shows `main` and `try-name-index`.
 
+![The setup page a new dashboard opens with](../../../assets/docs/screenshots/setup-light.png)
+![The setup page a new dashboard opens with](../../../assets/docs/screenshots/setup-dark.png)
+
 :::note
 Open the dashboard at `localhost`, not `127.0.0.1`. Sign-in is tied to the address in `LUMBUNG_DASHBOARD_URL`, which is `http://localhost:4871` in the shipped Compose file.
 :::

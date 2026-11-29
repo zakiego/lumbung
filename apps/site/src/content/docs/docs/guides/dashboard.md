@@ -9,6 +9,9 @@ The dashboard runs next to the engine and talks to it through the same REST API 
 
 The first visit opens the setup page. It asks for the engine's service token, which proves you can reach the server, so nobody who finds a fresh dashboard first can claim it:
 
+![The setup page, asking for the service token, a name, an email and a password](../../../../assets/docs/screenshots/setup-light.png)
+![The setup page, asking for the service token, a name, an email and a password](../../../../assets/docs/screenshots/setup-dark.png)
+
 <!-- docs-test: skip needs Docker Compose -->
 ```sh
 docker compose exec engine lumbungd service-token
@@ -19,6 +22,9 @@ Paste it, then pick your name, email and a password of at least 10 characters. Y
 ## Find your way around
 
 The sidebar has the workspace's name at the top, then **Overview**, **Databases** and **Buckets**. An admin of the workspace also sees **Workspace** (Tokens, Audit log, Trash, Settings), and an owner sees **Instance** (Members, Settings). Your account and sign-out are in the menu at the bottom.
+
+![The workspace home page, with the sidebar on the left and the database list](../../../../assets/docs/screenshots/overview-light.png)
+![The workspace home page, with the sidebar on the left and the database list](../../../../assets/docs/screenshots/overview-dark.png)
 
 A workspace's **Overview** lists its databases with their size, and their requests and errors over the last 1, 6, 24 or 48 hours. Requests and errors count each database's default branch. Admins also see recent activity from the audit log.
 
@@ -39,6 +45,15 @@ Open a database from the list. The branch picker in its header chooses which bra
 | Connect | The values and code a client needs, described under [Connect](#connect) |
 | Settings | Rename the database, import a SQLite file or a SQL dump (into an empty branch only, or replacing its data), export the branch, move the database to another workspace (owners) and delete it to the trash (admins) |
 
+![The Data tab of the app database, showing the rows of the users table](../../../../assets/docs/screenshots/data-light.png)
+![The Data tab of the app database, showing the rows of the users table](../../../../assets/docs/screenshots/data-dark.png)
+
+![The SQL tab, with a SELECT on users and its result](../../../../assets/docs/screenshots/sql-light.png)
+![The SQL tab, with a SELECT on users and its result](../../../../assets/docs/screenshots/sql-dark.png)
+
+![The Branches tab: main, try-name-index, pr-128 with an expiry, and before-cleanup](../../../../assets/docs/screenshots/branches-light.png)
+![The Branches tab: main, try-name-index, pr-128 with an expiry, and before-cleanup](../../../../assets/docs/screenshots/branches-dark.png)
+
 ## Buckets
 
 Buckets are in the sidebar under **Buckets**. A bucket page lists its objects:
@@ -48,6 +63,9 @@ Buckets are in the sidebar under **Buckets**. A bucket page lists its objects:
 - Files over 16 MiB go up as a multipart upload, one 16 MiB part per request, so a large file never meets a request timeout and a failed upload is aborted with its parts.
 - The [object limits](/docs/concepts/limits/#object-storage) apply.
 - Downloads always save as files: the dashboard never shows an object's content in the page.
+
+![A bucket's objects, with folders and the upload button](../../../../assets/docs/screenshots/bucket-light.png)
+![A bucket's objects, with folders and the upload button](../../../../assets/docs/screenshots/bucket-dark.png)
 
 An admin's bucket settings turn public read on or off, set the CORS origins for browser uploads, and delete the bucket once it is empty.
 
