@@ -2,11 +2,11 @@
 
 Self-hosted SQLite databases with branches. One server holds many databases, and you reach them through an HTTP API, a TypeScript SDK, the libSQL protocol, a CLI, an MCP endpoint for AI agents, and a web dashboard.
 
-Website and docs: https://lumbung.zakiego.com
+[Website](https://lumbung.zakiego.com) · [Docs](https://lumbung.zakiego.com/docs) · [Changelog](https://lumbung.zakiego.com/docs/changelog)
 
 ![The Lumbung dashboard: a workspace with three databases](apps/site/src/assets/docs/screenshots/overview-light.png)
 
-## What it does
+## Features
 
 - Many SQLite databases on one server, each with branches you can change, diff, reset and promote without touching `main`.
 - Snapshots and restore per branch, a trash for deleted databases, and `lumbungd backup` and `restore` for the whole instance.
@@ -16,7 +16,7 @@ Website and docs: https://lumbung.zakiego.com
 - A SQL sandbox. A statement can't attach another file, vacuum into a path, load an extension, or reach the engine's own records. Fuzz tests check this on every CI run.
 - An invite-only dashboard with passwords, passkeys and roles. There is no public sign-up.
 
-## How it's built
+## How it works
 
 ```
              browser                       apps, agents, CLI
@@ -98,11 +98,11 @@ pnpm test           # Go tests with -race, TS tests against a real engine
 pnpm lint && pnpm typecheck
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) for every command.
+See [AGENTS.md](AGENTS.md) for every command.
 
-## Security
+## Contributing
 
-Please report vulnerabilities privately. See [SECURITY.md](SECURITY.md).
+Bug reports and small fixes are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) has the setup and the conventions, and the [code of conduct](CODE_OF_CONDUCT.md) applies. Report a vulnerability privately, the way [SECURITY.md](SECURITY.md) describes.
 
 ## License
 

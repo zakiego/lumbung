@@ -2,6 +2,13 @@
 
 Design calls for Lumbung.
 
+Where the design rules live:
+
+- `docs/style/ui.md`: the look this site shares with the maintainer's other projects (tokens, type, header, footer, buttons, the landing page's section order).
+- `docs/site-contract.md`: what is specific to this product's landing page and docs.
+- `docs/ui-contract.md`: the dashboard.
+- `PRODUCT.md`: who it's for and the facts the UI must not contradict.
+
 ## Decisions
 
 - 2026-11-14, dashboard main screen (database overview). Variants: 1 Ledger (numbers first: KPI row, request chart, branch table), 2 Connect first (the connect snippet leads, stats come second), 3 Branch map (the branch tree is the hero, numbers and connect follow). Kept: 3, Branch map. Zaki's pick, no reason given.

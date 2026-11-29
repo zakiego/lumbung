@@ -223,6 +223,12 @@ docker compose up -d --no-build --wait
 - A failed deploy alerts through the webhook (email and WhatsApp).
 - The nightly backup only writes its log. Check `~/selfhost/lumbung-backup.log` for `FAILED`.
 
+## Releasing the product
+
+The product version lives in the root `package.json` and is tagged `vX.Y.Z`. `docs/style/git.md` has the rules, and `node scripts/release.ts` cuts, checks and tags a release. The changelog is the docs page `apps/site/src/content/docs/docs/changelog.md`.
+
+The product version and the SDK version are separate lines. A `vX.Y.Z` tag never publishes the SDK, and a `client-vX.Y.Z` tag never releases the product.
+
 ## Releasing the SDK
 
 `.github/workflows/release-client.yml` publishes `packages/client` to npm as `@lumbung/client` (public, MIT) when a `client-vX.Y.Z` tag is pushed. It runs the SDK build, typecheck and tests against a fresh `lumbungd` first, and fails if the tag doesn't match the version in `packages/client/package.json`. The workspace keeps `"private": true`, and the workflow drops it only for the publish, so nothing goes out from a laptop.

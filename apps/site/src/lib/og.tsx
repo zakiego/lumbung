@@ -82,6 +82,7 @@ function card({ title, line, section, host }: Card) {
           <path d={markPath} fill={c.mark} />
         </svg>
         <span>Lumbung</span>
+        {section ? null : <span style={{ color: c.muted, fontWeight: 400 }}>by Zakiego</span>}
         {section ? <span style={{ color: c.faint }}>/</span> : null}
         {section ? <span style={{ color: c.muted, fontWeight: 400 }}>{section}</span> : null}
       </div>

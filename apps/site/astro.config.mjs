@@ -37,6 +37,8 @@ export default defineConfig({
     react(),
     starlight({
       title: "Lumbung",
+      // Page titles read "Quickstart · Lumbung", like the other sites.
+      titleDelimiter: "·",
       description: "Self-hosted SQLite databases with branches.",
       logo: { dark: "./src/assets/mark-dark.svg", light: "./src/assets/mark-light.svg", alt: "" },
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/zakiego/lumbung" }],

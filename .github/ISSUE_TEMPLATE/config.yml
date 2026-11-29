@@ -2,7 +2,7 @@ blank_issues_enabled: false
 contact_links:
   - name: Report a security vulnerability
     url: https://github.com/zakiego/lumbung/security/advisories/new
-    about: Report security problems privately, not as an issue.
+    about: Report it privately, not in a public issue.
   - name: Documentation
     url: https://lumbung.zakiego.com/docs/
     about: Install, configuration and API reference.

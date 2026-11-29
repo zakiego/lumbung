@@ -7,6 +7,9 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* The header goes solid when the reader asks for less transparency. */
+@custom-variant reduced-transparency (@media (prefers-reduced-transparency: reduce));
+
 @theme inline {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;

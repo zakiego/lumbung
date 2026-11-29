@@ -1,5 +1,6 @@
 {
   "name": "lumbung",
+  "version": "0.0.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.8.1",
@@ -14,6 +15,8 @@
     "test": "pnpm -r --workspace-concurrency=1 test",
     "lint": "pnpm -r --workspace-concurrency=1 --if-present lint",
     "check:wording": "bash scripts/check-wording.sh",
+    "check:style": "bash scripts/check-style.sh",
+    "release": "node scripts/release.ts",
     "docs:test": "node scripts/docs-test/run.ts",
     "e2e": "node scripts/e2e/run.ts",
     "screenshots": "node scripts/screenshots/run.ts",
