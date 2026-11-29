@@ -5,7 +5,7 @@ description: From nothing to a first query in five minutes, with Docker Compose 
 
 <!-- docs-test: fresh -->
 
-You need Docker with Compose, and Go to build the CLI. No Docker? [Install](/docs/install/#as-a-binary) gets to the same first query with two binaries.
+You'll start Lumbung, create a SQLite database, query it and try a branch. You need Docker with Compose, and Go to build the CLI. No Docker? [Install](/docs/install/#as-a-binary) gets to the same first query with two binaries.
 
 ## 1. Start Lumbung
 

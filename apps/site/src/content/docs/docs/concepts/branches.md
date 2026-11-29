@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-A branch is a full copy of another branch, or of a snapshot, at the moment you create it. Changes on a branch stay on that branch.
+A branch is its own SQLite file: a full copy of another branch, or of a snapshot, at the moment you create it. Changes on a branch stay on that branch.
 
 :::note
 Branches don't merge data back. There is no merge.
