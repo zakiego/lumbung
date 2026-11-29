@@ -15,6 +15,7 @@ docs/adr         Decision records
 ops/             Our own deployment files and notes
 scripts/         CI helpers, worktree setup, wording check, docs tests
 skills/lumbung   Agent skill (SKILL.md) for connecting an app or agent to an instance; update it with API, CLI or SDK changes
+.agents/skills   Repo workflow skills: changelog, release, PR (.claude/skills links here)
 ```
 
 ## Rules
@@ -43,6 +44,10 @@ pnpm typecheck                        # go vet and astro check (tsc as TS packag
 pnpm lint                             # gofmt, go vet, staticcheck
 pnpm build                            # engine binaries in apps/engine/bin, site in apps/site/dist
 pnpm check:wording                    # the wording rule (CI runs it with its self-test)
+pnpm check:style                      # the writing rules in docs/style/writing.md (CI runs it with its self-test)
+node scripts/release.ts check         # the changelog and the root package.json version agree
+node scripts/release.ts suggest       # which bump Unreleased calls for, and the next version
+node scripts/release.ts open <bump>   # cut a release on release/vX.Y.Z and push it (the release skill runs this)
 pnpm e2e                              # end-to-end test (PLAN 13): builds lumbungd and the dashboard, boots both on free ports, walks setup to MCP (build the SDK first; E2E_SKIP_BUILD=1 reuses the dashboard build)
 pnpm proof:workspaces                 # workspace isolation through MCP (mcporter when installed), REST, libSQL and S3, against a fresh local lumbungd (PLAN 17)
 pnpm rehearse:upgrade                 # the upgrade to workspaces on a local copy: an engine from before them, migration 6, the ops/README.md steps, backup and restore
@@ -61,3 +66,31 @@ Inside `apps/engine` the plain Go commands work too: `go test -race ./...`, `go 
 Dev ports: engine 4870, dashboard 4871, site 4872 in the main checkout. A linked worktree gets its own block of three in 4900-4998, picked from its path by `scripts/dev.sh`, which prints the URL first.
 
 T3 worktrees: `scripts/setup-worktree.sh` copies gitignored env files from the main checkout and installs pnpm and Go dependencies. `scripts/clean-worktree.sh` deletes dependencies and build output in a settled worktree and refuses to run in the main checkout. Actions in `t3.json` only take effect after importing them in Settings > Projects > Actions (already done for this project).
+
+## Versions and changelog
+
+- SemVer. The version lives only in the root `package.json` `"version"`. It is `0.0.0` until the first release, which is `0.1.0`.
+- The changelog is `apps/site/src/content/docs/docs/changelog.md` (https://lumbung.zakiego.com/docs/changelog/). Every user-visible PR adds one short line under `## Unreleased` in the same PR, ending with its PR link once the PR is open. `node scripts/release.ts check` fails when the changelog and the version disagree.
+- A release is a PR from `release/vX.Y.Z`, opened with `node scripts/release.ts open <bump>`. Merging it is the maintainer's yes, and `node scripts/release.ts tag-merged` tags it after. Other PRs never bump the version. Never bump it by hand.
+- `docs/style/git.md` has the full rules.
+
+## Style
+
+- `docs/style/writing.md`: every piece of text. `bash scripts/check-style.sh` checks it.
+- `docs/style/code.md`: every code change.
+- `docs/style/ui.md`: the public site's shared look.
+- `docs/style/git.md`: branches, commits, pull requests, changelog entries and releases.
+- `PRODUCT.md`, `DESIGN.md`, `docs/site-contract.md`, `docs/ui-contract.md`: what is specific to this product.
+
+In this repo:
+
+- The wording rule: Lumbung is described on its own terms, with no comparison to a named hosted database product (PLAN.md section 2). `scripts/check-wording.sh` enforces it in CI.
+- `skills/lumbung` is the product's skill for people connecting an app or agent to an instance, not a repo workflow. Update it with API, CLI or SDK changes.
+
+## Skills
+
+Repo workflows live in `.agents/skills/` (`.claude/skills` links there). Use them instead of improvising:
+
+- `lumbung-changelog`: add an Unreleased entry for a user-visible change.
+- `lumbung-release`: tag the merged release, open the next release PR.
+- `lumbung-pr`: checks and conventions before opening a PR against `main`.
