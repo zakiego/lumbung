@@ -16,12 +16,12 @@ A token for a workspace acts in that workspace. An instance token acts in the de
 Every command takes these flags:
 
 ```text
-      --json               print JSON instead of tables
-      --profile string     saved profile to use
-      --token string       API token (or LUMBUNG_TOKEN)
-      --url string         engine URL (or LUMBUNG_URL)
-  -w, --workspace string   workspace to act in, by name or id (or LUMBUNG_WORKSPACE); only an instance token needs it
-  -y, --yes                don't ask before destructive actions
+      --json[=true|false]   print JSON instead of tables
+      --profile string      saved profile to use
+      --token string        API token (or LUMBUNG_TOKEN)
+      --url string          engine URL (or LUMBUNG_URL)
+  -w, --workspace string    workspace to act in, by name or id (or LUMBUNG_WORKSPACE); only an instance token needs it
+  -y, --yes[=true|false]    don't ask before destructive actions
 ```
 
 ## lumbung branch
@@ -37,11 +37,11 @@ lumbung branch create NAME [flags]
 ```
 
 ```text
-      --db string              database name or id (default: the profile's)
-      --expires-in-days int    delete the branch automatically after this many days
-      --from string            branch to copy (default: the default branch)
-      --from-snapshot string   snapshot id to copy instead
-      --protected              protect the branch from delete and reset
+      --db string                database name or id (default: the profile's)
+      --expires-in-days int      delete the branch automatically after this many days
+      --from string              branch to copy (default: the default branch)
+      --from-snapshot string     snapshot id to copy instead
+      --protected[=true|false]   protect the branch from delete and reset
 ```
 
 ```sh
@@ -168,10 +168,10 @@ lumbung bucket update NAME [flags]
 ```
 
 ```text
-      --cors strings   origins a browser may call the S3 API from (comma-separated; empty clears)
-      --name string    rename the bucket
-      --private        require a token to read objects
-      --public         let anyone read objects without a token
+      --cors strings           origins a browser may call the S3 API from (comma-separated; empty clears)
+      --name string            rename the bucket
+      --private[=true|false]   require a token to read objects
+      --public[=true|false]    let anyone read objects without a token
 ```
 
 ```sh
@@ -381,8 +381,8 @@ lumbung object ls BUCKET[/PREFIX] [flags]
 ```
 
 ```text
-      --limit int   stop after about this many entries (0: all)
-  -r, --recursive   list every key under the prefix instead of rolling folders up
+      --limit int                stop after about this many entries (0: all)
+  -r, --recursive[=true|false]   list every key under the prefix instead of rolling folders up
 ```
 
 ```sh
@@ -450,10 +450,10 @@ lumbung query SQL [flags]
 ```
 
 ```text
-      --arg stringArray   a parameter value; repeat for each ?
-      --branch string     branch name or id (default: the database's default branch)
-      --db string         database name or id (default: the profile's)
-      --read-only         run on a read-only connection
+      --arg stringArray          a parameter value; repeat for each ?
+      --branch string            branch name or id (default: the database's default branch)
+      --db string                database name or id (default: the profile's)
+      --read-only[=true|false]   run on a read-only connection
 ```
 
 ```sh
@@ -539,15 +539,15 @@ lumbung token create [flags]
 ```
 
 ```text
-      --access string         read, write or admin (default "read")
-      --access-key            also make an S3 access key for the token
-      --branch string         limit the token to this branch of --db
-      --bucket string         limit the token to this bucket (instead of --db)
-      --db string             limit the token to this database (default: the whole workspace)
-      --expires-in-days int   expire after this many days (0: never)
-      --grant stringArray     reach several things with one token: db=NAME:ACCESS, db=NAME/BRANCH:ACCESS or bucket=NAME:ACCESS (repeat it)
-      --instance              make an instance token, which belongs to no workspace
-      --name string           what the token is for
+      --access string             read, write or admin (default "read")
+      --access-key[=true|false]   also make an S3 access key for the token
+      --branch string             limit the token to this branch of --db
+      --bucket string             limit the token to this bucket (instead of --db)
+      --db string                 limit the token to this database (default: the whole workspace)
+      --expires-in-days int       expire after this many days (0: never)
+      --grant stringArray         reach several things with one token: db=NAME:ACCESS, db=NAME/BRANCH:ACCESS or bucket=NAME:ACCESS (repeat it)
+      --instance[=true|false]     make an instance token, which belongs to no workspace
+      --name string               what the token is for
 ```
 
 ```sh
@@ -567,7 +567,7 @@ lumbung token list [flags]
 ```
 
 ```text
-      --instance   list instance tokens instead of the workspace's
+      --instance[=true|false]   list instance tokens instead of the workspace's
 ```
 
 ### lumbung token revoke
@@ -579,7 +579,7 @@ lumbung token revoke TOKEN_ID [flags]
 ```
 
 ```text
-      --instance   revoke an instance token
+      --instance[=true|false]   revoke an instance token
 ```
 
 ### lumbung version
