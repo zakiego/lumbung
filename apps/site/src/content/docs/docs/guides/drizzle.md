@@ -1,8 +1,6 @@
 ---
 title: Use with Drizzle
 description: Define a schema in Drizzle, generate migrations with drizzle-kit, apply them with lumbung migrate, and query through @lumbung/client/drizzle.
-sidebar:
-  order: 4
 ---
 
 <!-- docs-test: empty-app -->

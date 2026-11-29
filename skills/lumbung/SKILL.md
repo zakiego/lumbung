@@ -26,13 +26,14 @@ Three values, always from the user or the environment:
 | `LUMBUNG_URL` | Engine origin, no trailing path. |
 | `LUMBUNG_TOKEN` | A token, `lmb_<id>_<secret>`. |
 | `LUMBUNG_DATABASE` | Default database name (optional). |
+| `LUMBUNG_WORKSPACE` | Workspace to act in, for an instance token (optional). |
 
 Rules for tokens:
 
-- Never invent, print, log or commit a token. Read it from env or a gitignored file. In this machine's shell, any command whose text contains `.env` may be blocked, so write env files with the editor tools.
+- Never invent, print, log or commit a token. Read it from env or a gitignored file.
 - Ask for the narrowest token that does the job. The full table is in `/docs/concepts/tokens/`.
-- Scope is the whole instance, one database (optionally one branch), or one bucket. Access is `read`, `write` or `admin`.
-- Only an instance admin token can create, rename, delete or restore databases, create buckets, list the trash or read the audit log.
+- Scope is one workspace, one database (optionally one branch), one bucket, or several grants. An instance token belongs to no workspace and is for running the instance. Access is `read`, `write` or `admin`.
+- Only an admin of the whole workspace (a workspace token with admin access, or an instance admin) can create, rename, delete or restore databases, create and delete buckets, list the trash or read the audit log. Only an instance admin makes workspaces, changes their limits and moves a database or a bucket between them.
 - A read token runs every statement on a read-only connection.
 
 If the user has an admin token and wants a narrower one:
@@ -56,14 +57,14 @@ curl -s "$LUMBUNG_URL/v1/databases" -H "Authorization: Bearer $LUMBUNG_TOKEN"
 
 | Situation | Use |
 |---|---|
-| TypeScript app inside this repo or its workspace | `@lumbung/client` (and `@lumbung/client/drizzle`) |
-| TypeScript app anywhere else, or existing libSQL / Drizzle libsql code | `@libsql/client` with the libSQL URL |
+| TypeScript app | `@lumbung/client` from npm (and `@lumbung/client/drizzle`) |
+| Existing libSQL / Drizzle libsql code | `@libsql/client` with the libSQL URL |
 | Need interactive transactions (BEGIN ... COMMIT across round trips) | libSQL URL |
 | Shell, CI, migrations, quick checks | `lumbung` CLI or curl |
 | AI agent or MCP client | `/mcp` |
 | Files, uploads, any S3 tool | `/v1/s3` |
 
-`@lumbung/client` is a private workspace package (`"workspace:*"`), not on a public registry. Outside this monorepo, don't `npm install` it: use `@libsql/client`, plain `fetch` against the REST API, or vendor the SDK.
+`@lumbung/client` is on npm: `npm install @lumbung/client`. Use `@libsql/client` when the code already speaks libSQL or needs interactive transactions.
 
 ## REST API
 
@@ -117,9 +118,9 @@ try {
 ```
 
 - `db.branch("pr-42")` and `db.database("other")` return bound clients.
-- `await db.wait(cursor, { timeout: 55, signal })` holds until the branch changes. Start with `db.wait()` for the first cursor.
+- `await db.wait(cursor, { timeout: 55, signal })` holds until the branch changes (in the release after 0.2.0). Start with `db.wait()` for the first cursor.
 - Writes are never retried by the SDK. Reads retry only when `readOnly: true` or GET.
-- Management groups: `databases`, `branches`, `snapshots`, `tokens`, `audit`, `buckets`. Objects: `client.bucket("photos").put/get/list`.
+- Management groups: `databases`, `branches`, `snapshots`, `tokens`, `audit`, `buckets`, `workspaces`, `instance`. Objects: `client.bucket("photos").put/get/list`.
 - Drizzle: `import { drizzle } from "@lumbung/client/drizzle"`, then `drizzle({ url, token, database, branch }, { schema })`. `db.transaction()` throws `unsupported`. Use `db.batch([...])`.
 
 ## libSQL URL (@libsql/client, drizzle-orm/libsql)
@@ -160,7 +161,7 @@ claude mcp add --transport http lumbung "$LUMBUNG_URL/mcp" --header "Authorizati
 ```
 
 - The server instructions say to call `get_playbook` first. It returns the operating rules (token levels, query versus execute, branches, the trash, result caps, error codes) with a version that matches the instructions. Once per conversation is enough.
-- Tools: `get_playbook`, `list_databases`, `get_database`, `create_database`, `list_branches`, `create_branch`, `delete_branch`, `reset_branch`, `diff_branches`, `get_schema`, `query`, `execute`, `list_snapshots`, `create_snapshot`, and bucket tools `list_buckets`, `create_bucket`, `list_objects`, `get_object`, `put_object`, `delete_object`, `presign_object`.
+- Tools: `get_playbook`, `get_workspace`, `list_databases`, `get_database`, `create_database`, `delete_database`, `restore_database`, `list_branches`, `create_branch`, `delete_branch`, `reset_branch`, `diff_branches`, `get_schema`, `query`, `execute`, `list_snapshots`, `create_snapshot`, `restore_snapshot`, `delete_snapshot`, and bucket tools `list_buckets`, `create_bucket`, `delete_bucket`, `list_objects`, `get_object`, `put_object`, `delete_object`, `presign_object`.
 - `query` is always read-only. `execute` needs a write token.
 - Results are capped (100 rows by default, `max_rows` up to 1,000, about 64 KB). Narrow the query when a result says it was cut.
 - Pass integers past 2^53 as strings.
@@ -180,7 +181,7 @@ lumbung branch diff pr-42 --db app --against main
 lumbung shell --db app
 ```
 
-- Settings come from flags (`--url`, `--token`, `--profile`), then `LUMBUNG_URL` / `LUMBUNG_TOKEN` / `LUMBUNG_DATABASE`, then the saved profile.
+- Settings come from flags (`--url`, `--token`, `--profile`, `--workspace`), then `LUMBUNG_URL` / `LUMBUNG_TOKEN` / `LUMBUNG_DATABASE` / `LUMBUNG_WORKSPACE`, then the saved profile.
 - The profile file is `lumbung/config.json` in the OS config folder (mode 0600). `LUMBUNG_CONFIG` points it elsewhere.
 - A `--url` that differs from the saved profile's URL is refused unless a token is passed too, so a saved token never leaks to another host.
 - Add `--json` for machine-readable output and `-y` to skip confirmations. Only use `-y` on destructive commands when the user asked for that action.
@@ -194,7 +195,7 @@ const s3 = new S3Client({
   endpoint: `${process.env.LUMBUNG_URL}/v1/s3`,
   forcePathStyle: true,
   region: "us-east-1",
-  credentials: { accessKeyId: process.env.LUMBUNG_S3_KEY_ID!, secretAccessKey: process.env.LUMBUNG_S3_SECRET! },
+  credentials: { accessKeyId: process.env.LUMBUNG_ACCESS_KEY_ID!, secretAccessKey: process.env.LUMBUNG_SECRET_ACCESS_KEY! },
 })
 await s3.send(new PutObjectCommand({ Bucket: "photos", Key: "2026/cat.txt", Body: "hello" }))
 ```

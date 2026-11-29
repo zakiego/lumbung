@@ -1,8 +1,6 @@
 ---
 title: Connect from Workers
 description: Query Lumbung from a Cloudflare Worker with @lumbung/client.
-sidebar:
-  order: 2
 ---
 
 `@lumbung/client` only needs `fetch`, so it runs in a Worker unchanged. Keep the token in a secret, not in code:
@@ -34,4 +32,4 @@ export default {
 
 Set `LUMBUNG_URL` as a plain variable in your Wrangler config. The engine has to be reachable from Cloudflare's network, so put it behind a [reverse proxy with TLS](/docs/self-hosting/reverse-proxy/).
 
-Create the client inside `fetch` (or once per isolate, as here): it holds no connections, so there's nothing to pool or close. `readOnly: true` uses a read-only connection and lets the client retry the request if the engine is briefly busy.
+Create the client inside `fetch`, as here, or once per isolate: it holds no connections, so there's nothing to pool or close. `readOnly: true` uses a read-only connection and lets the client retry the request if the engine is briefly busy.

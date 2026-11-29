@@ -1,8 +1,6 @@
 ---
 title: Use the libSQL client
 description: Connect @libsql/client or Drizzle's libsql driver to a Lumbung branch by URL, with interactive transactions.
-sidebar:
-  order: 4
 ---
 
 <!-- docs-test: example libsql -->

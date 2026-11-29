@@ -8,7 +8,7 @@ description: What changed in each version of Lumbung.
 ### Waiting for changes
 
 - **`GET /v1/databases/{db}/branches/{branch}/wait`** (and `/v1/databases/{db}/wait` for the default branch) holds a request until the branch changes, for up to 60 seconds. A client that polled a table for new work can wait for writes instead. It answers with a cursor to pass to the next call. Only writes that changed rows or the schema, and resets, imports, promotions and deletes, count as changes. Read access is enough, and waits don't show up as queries in a branch's stats.
-- **SDK**: `client.wait(cursor?, { timeout, signal })`.
+- **SDK**: `client.wait(cursor?, { timeout, signal })`, in the release after 0.2.0.
 
 ### MCP playbook
 
@@ -26,6 +26,7 @@ description: What changed in each version of Lumbung.
 - **Limits per workspace** on databases, buckets, the bytes its databases and its buckets take, and live tokens. An audit log per workspace.
 - **Dashboard**: a workspace switcher, a page per workspace for tokens, the audit log, the trash and settings (usage, limits, delete), restoring deleted workspaces, and moving a database or a bucket to another workspace. People get a role per workspace (admin, member or read-only) and see only the workspaces they have one in. The engine holds each person to their role, not only the dashboard.
 - The database list no longer tells a token limited to some branches about the branches it can't reach.
+- A statement that needs more memory than `LUMBUNG_CONN_MAX_MEMORY` now fails with `memory_limit`, and its connection is closed and replaced. It used to be able to stop the engine.
 
 Changed behavior to check when upgrading:
 

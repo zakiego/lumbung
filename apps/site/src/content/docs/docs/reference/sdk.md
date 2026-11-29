@@ -7,6 +7,10 @@ sidebar:
 
 `@lumbung/client` has no runtime dependencies and only needs `fetch`, so it runs in Node, Bun, Deno, Workers and the browser.
 
+```sh
+pnpm add @lumbung/client
+```
+
 ```ts
 import { createClient } from "@lumbung/client"
 
@@ -18,6 +22,8 @@ const db = createClient({
 
 const { rows } = await db.query("SELECT id, email FROM users WHERE id = ?", [1])
 ```
+
+With Drizzle, use `@lumbung/client/drizzle`; see [Use with Drizzle](/docs/guides/drizzle/).
 
 ## createClient(options)
 
@@ -101,7 +107,30 @@ try {
 
 ## Retries
 
-Only requests that can't change data are retried: GET requests, and queries or batches with `readOnly: true`. They retry on `busy`, `rate_limited` and gateway errors, with a short backoff. Writes are never retried by the SDK; use an `idempotencyKey` on creates if you retry them yourself.
+Only requests that can't change data are retried: GET requests, and queries or batches with `readOnly: true`. They retry on `busy`, `rate_limited`, gateway errors, network failures and a response that isn't valid JSON, with a short backoff. Writes are never retried by the SDK; use an `idempotencyKey` on creates if you retry them yourself.
+
+## Waiting for changes
+
+`wait` holds a request open until the client's branch changes, so a worker doesn't have to poll a table. Call it once without a cursor, then pass the cursor from each answer:
+
+```ts
+import { createClient } from "@lumbung/client"
+
+const db = createClient({ url: "http://127.0.0.1:4870", token: process.env.LUMBUNG_TOKEN!, database: "app" })
+
+let { cursor } = await db.wait()
+const next = await db.wait(cursor, { timeout: 1 })
+console.log(next.changed)
+cursor = next.cursor
+```
+
+- `timeout` is in seconds, 0 to 60, 30 when left out.
+- `changed` can be a false alarm, never a miss: read the table again when it is true.
+- A cursor from before an engine restart answers at once with `changed: true`.
+- One token holds at most 16 waits open; the next one fails with `rate_limited`.
+- Read access is enough.
+- It is in the release after 0.2.0, and needs an engine that has `GET .../wait`; an older one answers `not_found`.
+- The CLI and MCP have no equivalent.
 
 ## Management
 

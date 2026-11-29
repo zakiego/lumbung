@@ -2,7 +2,7 @@
 title: Workspaces
 description: A workspace owns databases, buckets and tokens. A token for a workspace manages what is inside it and can't tell that anything outside exists.
 sidebar:
-  order: 4.5
+  order: 5
 ---
 
 A workspace is a space that owns databases, buckets and tokens. Give an app or an AI agent a token for a workspace and it can make as many databases and buckets as it needs, by itself, and reach only its own.
@@ -21,11 +21,12 @@ lumbung workspace create agent
 From here the workspace runs itself. Its token creates what it needs with the usual commands and URLs, with no workspace in them:
 
 ```sh
-export LUMBUNG_TOKEN=$(cat agent.token)
-lumbung db create notes
-lumbung bucket create files
-lumbung db list
+LUMBUNG_TOKEN=$(cat agent.token) lumbung db create notes
+LUMBUNG_TOKEN=$(cat agent.token) lumbung bucket create files
+LUMBUNG_TOKEN=$(cat agent.token) lumbung db list
 ```
+
+The token is set for one command at a time here, so the rest of this page still runs with your own login.
 
 The list holds `notes` and nothing else. The `app` database in the default workspace isn't in it, and asking for it by name or by id answers `database_not_found`, the same as a database that doesn't exist.
 
@@ -61,7 +62,7 @@ Database and bucket names are unique inside a workspace, not across the instance
 
 The token decides.
 
-- A token that belongs to a workspace always acts in that workspace. This is true on every door: REST, the SDK and CLI, the [libSQL endpoint](/docs/guides/libsql/), the [S3 API](/docs/reference/s3-api/) and [MCP](/docs/guides/ai-agents/). URLs don't change: `/v1/databases/notes`, `/libsql/notes/main/`, `/v1/s3/files/a.txt` and `/mcp` each mean "in my workspace".
+- A token that belongs to a workspace always acts in that workspace. This is true on every way in: REST, the SDK and CLI, the [libSQL endpoint](/docs/guides/libsql/), the [S3 API](/docs/reference/s3-api/) and [MCP](/docs/guides/ai-agents/). URLs don't change: `/v1/databases/notes`, `/libsql/notes/main/`, `/v1/s3/files/a.txt` and `/mcp` each mean "in my workspace".
 - An instance token belongs to no workspace. On those URLs it acts in the default workspace.
 - A request without a token (reading a [public bucket](/docs/concepts/buckets/)) reaches the default workspace too.
 
@@ -75,7 +76,12 @@ To name a workspace, put `/v1/workspaces/<workspace>` in front. The name or the 
 | `/libsql/notes/main/` | `/v1/workspaces/agent/libsql/notes/main/` |
 | `/mcp` | `/v1/workspaces/agent/mcp` |
 
-An instance token uses these to work inside a workspace. The CLI's `--workspace` flag (or `LUMBUNG_WORKSPACE`) and the SDK's `workspace` option add the prefix for you. `lumbung login --workspace` saves it in the profile, where it goes with the saved token only: a command run with another `--token` doesn't inherit it. Before a delete or a move, the CLI's prompt names the workspace it acts in. A public link to a bucket outside the default workspace uses the S3 one. A workspace token may use them for its own workspace, where they mean the same as the short URL. For any other workspace it gets `workspace_not_found`, the answer a workspace that doesn't exist gets.
+- An instance token uses these to work inside a workspace.
+- The CLI's `--workspace` flag (or `LUMBUNG_WORKSPACE`) and the SDK's `workspace` option add the prefix for you.
+- `lumbung login --workspace` saves it in the profile, where it goes with the saved token only: a command run with another `--token` doesn't inherit it.
+- Before a delete or a move, the CLI's prompt names the workspace it acts in.
+- A public link to a bucket outside the default workspace uses the S3 one.
+- A workspace token may use them for its own workspace, where they mean the same as the short URL. For any other workspace it gets `workspace_not_found`, the answer a workspace that doesn't exist gets.
 
 ## Limits
 
@@ -91,8 +97,7 @@ A new workspace gets the limits from the request, or from the `LUMBUNG_WORKSPACE
 `lumbung workspace show` (`GET /v1/workspace`) shows the workspace a token is in. A token for the whole workspace also gets its limits and what it uses now. A token for one database or bucket doesn't: the totals would tell it what else the workspace holds.
 
 ```sh
-export LUMBUNG_TOKEN=$(cat agent.token)
-lumbung workspace show
+LUMBUNG_TOKEN=$(cat agent.token) lumbung workspace show
 ```
 
 ## Deleting and restoring

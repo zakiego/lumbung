@@ -1,8 +1,6 @@
 ---
 title: Connect from Node
 description: Query a Lumbung database from a Node.js app with @lumbung/client.
-sidebar:
-  order: 1
 ---
 
 ```sh

@@ -18,6 +18,8 @@ db.example.com {
 }
 ```
 
+Caddy sends `X-Forwarded-For` and `X-Forwarded-Proto` on its own.
+
 ## nginx
 
 ```text
@@ -27,7 +29,7 @@ server {
     ssl_certificate     /etc/letsencrypt/live/db.example.com/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/db.example.com/privkey.pem;
 
-    client_max_body_size 1100m;      # imports, up to LUMBUNG_MAX_IMPORT_BYTES
+    client_max_body_size 5g;         # objects, up to LUMBUNG_MAX_OBJECT_BYTES
     proxy_read_timeout 15m;          # long imports and downloads
     proxy_request_buffering off;     # stream uploads instead of buffering them
 
@@ -35,34 +37,48 @@ server {
         proxy_pass http://127.0.0.1:4871;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
     }
 
     location / {
         proxy_pass http://127.0.0.1:4870;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
     }
 }
 ```
 
 ## The client address
 
-Failed logins are rate limited per client address, in the engine and in the dashboard. Behind a proxy, every request seems to come from the proxy, so tell both where the real address is, with the same two settings:
+Failed logins are rate limited per client address, in the engine and in the dashboard. Behind a proxy, every request seems to come from the proxy, so tell both where the real address is, with the same two settings. Under Docker Compose, put them in an override file next to `compose.yaml`, with the public addresses:
 
-```sh
-LUMBUNG_CLIENT_IP_HEADER=X-Forwarded-For
-LUMBUNG_TRUSTED_PROXIES=127.0.0.1,::1
+```yaml
+# compose.override.yaml
+services:
+  engine:
+    environment:
+      LUMBUNG_CLIENT_IP_HEADER: X-Forwarded-For
+      LUMBUNG_TRUSTED_PROXIES: 172.16.0.0/12
+  dashboard:
+    environment:
+      LUMBUNG_CLIENT_IP_HEADER: X-Forwarded-For
+      LUMBUNG_TRUSTED_PROXIES: 172.16.0.0/12
+      LUMBUNG_DASHBOARD_URL: https://db.example.com
+      LUMBUNG_PUBLIC_ENGINE_URL: https://db.example.com
 ```
+
+For a binary install, put the same variables in the environment of each process, with `LUMBUNG_TRUSTED_PROXIES=127.0.0.1,::1` when the proxy runs on the same machine.
 
 The header is only trusted on connections from `LUMBUNG_TRUSTED_PROXIES`, and an `X-Forwarded-For` list is read from the right, skipping trusted proxies, since clients can put anything at the left end. Behind Cloudflare (a tunnel or the proxy), use `LUMBUNG_CLIENT_IP_HEADER=CF-Connecting-IP`.
 
 Under Docker Compose the proxy's connection arrives from the Docker network, not `127.0.0.1`, so list that network in `LUMBUNG_TRUSTED_PROXIES` (for the default bridge networks, `172.16.0.0/12`).
 
-Set `LUMBUNG_DASHBOARD_URL` to the public address, like `https://db.example.com`. The dashboard rejects sign-ins and changes sent from any other origin, except the ones in `LUMBUNG_DASHBOARD_EXTRA_ORIGINS` (see [Dashboard](/docs/guides/dashboard/#settings)), and each of those only on its own host.
+`LUMBUNG_DASHBOARD_URL` is the address people open. The dashboard rejects sign-ins and changes sent from any other origin, except the ones in `LUMBUNG_DASHBOARD_EXTRA_ORIGINS` (see [Dashboard](/docs/guides/dashboard/#settings)), and each of those only on its own host. `LUMBUNG_PUBLIC_ENGINE_URL` is the engine address the Connect tab shows; without it the shipped Compose file shows `http://localhost:4870`.
 
 ## Paths
 
-Everything the engine serves is under `/v1`, `/mcp` and `/health`, and everything the dashboard serves is under `/app`. If you route several services under one name, send those prefixes to each.
+Everything the engine serves is under `/v1`, `/libsql`, `/mcp` and `/health`, and everything the dashboard serves is under `/app`. If you route several services under one name, send those prefixes to each.
 
 ## Buckets behind a proxy
 

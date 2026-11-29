@@ -2,10 +2,10 @@
 title: Security model
 description: How Lumbung keeps one database from reaching another database's files, the engine's own records, or the host.
 sidebar:
-  order: 7
+  order: 8
 ---
 
-One database can never read or write another database's file, `meta.db`, or anything else on disk. Every statement a client sends runs under these rules, whichever way it arrives: REST, SDK, CLI or MCP.
+One database can never read or write another database's file, `meta.db`, or anything else on disk. Every statement a client sends runs under these rules, whichever way it arrives: REST, the SDK, the CLI, MCP or the libSQL protocol.
 
 ## What a statement can't do
 
@@ -49,7 +49,7 @@ A fuzz test feeds random statements through the query path and fails if any file
 
 ## Between workspaces
 
-A [workspace](/docs/concepts/workspaces/) token reaches nothing outside its workspace, on any door. Two things enforce it, and either one is enough:
+A [workspace](/docs/concepts/workspaces/) token reaches nothing outside its workspace, on any way in. Two things enforce it, and either one is enough:
 
 1. **Every lookup takes the workspace.** A database or bucket is found by its name or id inside the workspace the request acts in. One of another workspace is not found, by id as much as by name, and the answer is the one a missing database or bucket gets.
 2. **Every access check starts from the record's workspace.** Before a token's scope or level is looked at, the workspace of the database, bucket or token in question is compared with the one the request acts in. This holds for instance tokens too, which act in one workspace per request.

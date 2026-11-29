@@ -1,8 +1,6 @@
 ---
 title: Connect from Next.js
 description: Query Lumbung from Next.js server code with @lumbung/client.
-sidebar:
-  order: 3
 ---
 
 Call Lumbung only from server code: route handlers, server components and server actions. The token must never reach the browser.

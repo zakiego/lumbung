@@ -29,7 +29,7 @@ export const SETTINGS = [
   {
     name: "LUMBUNG_PUBLIC_ENGINE_URL",
     default: "",
-    description: "The engine address shown in connect snippets. When unset, the dashboard's own address, which fits a proxy that serves both under one name.",
+    description: "The engine address shown in connect snippets. When unset, the dashboard's own address, which fits a proxy that serves both under one name. The repository's Compose file sets it to `http://localhost:4870`.",
   },
   {
     name: "LUMBUNG_SERVICE_TOKEN",

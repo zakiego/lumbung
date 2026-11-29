@@ -2,7 +2,7 @@
 title: Limits
 description: The limits on statements, results and storage, their defaults, and the error each one returns.
 sidebar:
-  order: 6
+  order: 7
 ---
 
 Every limit has a default that suits a small team on one machine, and every one can be changed with an environment variable. The [Configuration](/docs/reference/configuration/) page lists them all.
@@ -19,6 +19,9 @@ Every limit has a default that suits a small team on one machine, and every one 
 | Bound parameters | 10,000 | `LUMBUNG_MAX_PARAMS` | `sql_error` |
 | Memory per connection | 128 MiB | `LUMBUNG_CONN_MAX_MEMORY` | `memory_limit` |
 | Waiting for a lock | 5 s | `LUMBUNG_BUSY_TIMEOUT` | `busy` |
+| JSON request body | 32 MiB | `LUMBUNG_MAX_REQUEST_BYTES` | `request_too_large` |
+| Import file | 1 GiB | `LUMBUNG_MAX_IMPORT_BYTES` | `import_too_large` |
+| Open libSQL streams | 128 per instance, 16 per token | `LUMBUNG_LIBSQL_MAX_STREAMS`, `LUMBUNG_LIBSQL_MAX_STREAMS_PER_TOKEN` | `too_many_streams` |
 
 When a request hits a limit, nothing partial comes back and anything it wrote is rolled back. A statement cancelled by the timeout leaves its connection ready for the next request.
 
