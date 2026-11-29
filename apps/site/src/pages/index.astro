@@ -41,7 +41,7 @@ const secondary = `${pill} bg-secondary text-foreground shadow-[inset_0_0_0_1px_
   </a>
 
   <header class="sticky top-0 z-40 border-b border-hairline bg-background/80 backdrop-blur-[20px] reduced-transparency:bg-background reduced-transparency:backdrop-blur-none">
-    <div class="mx-auto flex h-14 sm:h-16 max-w-[1200px] items-center px-4 sm:px-6">
+    <div class="mx-auto flex h-14 sm:h-16 max-w-[1200px] items-center px-4 sm:px-6 lg:px-8">
       <a href="/" class="flex items-center gap-2 rounded text-[15px] font-[590] tracking-[-0.01em]">
         <svg viewBox="0 0 32 32" class="size-6 text-(--mark)" aria-hidden="true" fill="currentColor"><path d={markPath}></path></svg>
         Lumbung
@@ -61,7 +61,7 @@ const secondary = `${pill} bg-secondary text-foreground shadow-[inset_0_0_0_1px_
   </header>
 
   <main id="main">
-    <section class="mx-auto grid max-w-[1200px] items-center gap-10 px-4 sm:px-6 pt-10 pb-20 md:pt-20 md:pb-28 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
+    <section class="mx-auto grid max-w-[1200px] items-center gap-10 px-4 sm:px-6 lg:px-8 pt-10 pb-20 md:pt-20 md:pb-28 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
       <div>
         <h1 class="-ml-0.5 text-[32px] leading-[1.12] font-[510] tracking-[-0.022em] text-balance md:text-[44px] md:leading-[1.08]">
           {site.headline}
@@ -73,7 +73,7 @@ const secondary = `${pill} bg-secondary text-foreground shadow-[inset_0_0_0_1px_
     </section>
 
     <section aria-label="Features" class="border-t border-hairline">
-      <div class="mx-auto grid max-w-[1200px] px-4 sm:px-6 md:grid-cols-2">
+      <div class="mx-auto grid max-w-[1200px] px-4 sm:px-6 lg:px-8 md:grid-cols-2">
         <article class="flex flex-col gap-6 border-b border-hairline py-12 md:border-r md:py-16 md:pr-12">
           <BranchTree />
           <div>
@@ -155,8 +155,8 @@ const secondary = `${pill} bg-secondary text-foreground shadow-[inset_0_0_0_1px_
       })()
     </script>
 
-    <section class="border-t border-hairline px-6 py-28 text-center md:py-40">
-      <h2 class="mx-auto max-w-2xl text-[32px] leading-[1.1] font-[510] tracking-[-0.022em] text-balance md:text-[56px]">
+    <section class="border-t border-hairline px-4 py-28 text-center sm:px-6 lg:px-8 md:py-40">
+      <h2 class="mx-auto max-w-2xl text-[32px] leading-[1.1] font-[510] tracking-[-0.022em] text-balance md:text-[48px] lg:text-[64px]">
         Branch your first database in five minutes
       </h2>
       <div class="mt-10 flex flex-wrap justify-center gap-3">
@@ -167,7 +167,7 @@ const secondary = `${pill} bg-secondary text-foreground shadow-[inset_0_0_0_1px_
   </main>
 
   <footer class="border-t border-border">
-    <div class="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-6 gap-y-4 px-4 sm:px-6 py-10 text-[13px] text-muted-foreground">
+    <div class="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-6 gap-y-4 px-4 sm:px-6 lg:px-8 py-10 text-[13px] text-muted-foreground">
       <span>
         <span class="font-mono">{host}</span> · built by{" "}
         <a href="https://zakiego.com" class="transition-[color] duration-100 hover:text-foreground active:text-foreground">Zakiego</a>
