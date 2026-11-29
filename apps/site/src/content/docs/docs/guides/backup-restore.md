@@ -27,7 +27,7 @@ lumbung query "SELECT count(*) FROM users" --db app --branch before-cleanup
 lumbung branch promote before-cleanup --db app
 ```
 
-Restoring never overwrites a branch. Set a schedule to take snapshots automatically; see [Snapshots](/docs/concepts/snapshots/).
+Restoring never overwrites a branch. Set a schedule to take snapshots automatically; see [Snapshots](/docs/concepts/snapshots/#schedules).
 
 ## Backups
 
