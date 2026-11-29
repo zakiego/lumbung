@@ -26,6 +26,14 @@ Every error has a stable `code` (see [Error codes](/docs/reference/error-codes/)
 
 Run `lumbung login --url <engine URL>`, or set `LUMBUNG_URL` and `LUMBUNG_TOKEN`. If you pass `--url` for a different instance, pass its token too: the saved token only goes to the saved URL.
 
+## The shell says "lumbung: command not found"
+
+`go install` puts `lumbung` in Go's bin folder, which a fresh Go setup doesn't add to your `PATH`. Add it: `export PATH="$PATH:$(go env GOPATH)/bin"`.
+
+## lumbungd says "no service token yet" while the engine is running
+
+`lumbungd service-token` looks in `LUMBUNG_DATA_DIR`, `./data` by default. Run it in the folder the engine was started in, or with the same `LUMBUNG_DATA_DIR`. Under Docker: `docker compose exec engine lumbungd service-token`.
+
 ## A migration failed halfway
 
 It didn't: each migration file runs in one transaction, so a failing file changes nothing. Fix the file and run `lumbung migrate apply` again. Files that ran before it stay applied.

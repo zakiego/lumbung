@@ -3,7 +3,22 @@ title: Install
 description: Run the engine with Docker or as a single binary, and install the lumbung CLI.
 ---
 
-Lumbung is two Go programs from one module: `lumbungd`, the engine, and `lumbung`, the CLI. Both are static binaries with no cgo, so they run anywhere Go builds.
+Lumbung is two Go programs from one module: `lumbungd`, the engine, and `lumbung`, the CLI. Both are static binaries with no cgo, so they run anywhere Go builds. Both are single files with nothing else to install.
+
+## Requirements
+
+- A local disk for the data folder. SQLite's file locking doesn't work on network file systems.
+- Linux or macOS. On Linux, kernel 3.15 or newer (for open file description locks).
+- Memory: about 128 MiB per busy connection at most (`LUMBUNG_CONN_MAX_MEMORY`); an idle instance uses much less.
+- Go, to build from source. You need the version in `apps/engine/go.mod`; an older Go downloads it on its own.
+
+## Get the code
+
+<!-- docs-test: skip clones the repository -->
+```sh
+git clone https://github.com/zakiego/lumbung.git
+cd lumbung
+```
 
 ## With Docker
 
@@ -12,37 +27,70 @@ Lumbung is two Go programs from one module: `lumbungd`, the engine, and `lumbung
 docker compose up -d --build
 ```
 
-The image runs as a non-root user, keeps its data in the `data` volume at `/data`, and has a built-in health check. See [Docker Compose](/docs/self-hosting/docker-compose/).
+The image runs as a non-root user, keeps its data in the `data` volume at `/data`, and has a built-in health check. The [Quickstart](/docs/quickstart/) goes from here to a first query, and [Docker Compose](/docs/self-hosting/docker-compose/) covers running it for real.
 
 ## As a binary
-
-You need the Go version in `apps/engine/go.mod`; an older Go downloads it automatically.
 
 <!-- docs-test: skip builds from source -->
 ```sh
 cd apps/engine
 go build -o bin/ ./cmd/lumbungd ./cmd/lumbung
+./bin/lumbungd
+```
+
+With no settings at all the engine starts: it creates `./data`, `meta.db` and a service token, and listens on `127.0.0.1:4870`. Leave it running. In a second terminal, in the same folder, log the CLI in with that token and run a first query:
+
+<!-- docs-test: skip builds from source -->
+```sh
+./bin/lumbungd service-token | ./bin/lumbung login --url http://127.0.0.1:4870
+./bin/lumbung db create app
+./bin/lumbung query "SELECT sqlite_version()" --db app
+```
+
+`lumbungd service-token` reads the token from the data folder, so run it where the engine runs, or with the same `LUMBUNG_DATA_DIR`. From here the [Quickstart](/docs/quickstart/#3-create-a-database-and-query-it) continues at step 3.
+
+### On a server
+
+<!-- docs-test: skip needs root -->
+```sh
+sudo mkdir -p /var/lib/lumbung
+sudo chown "$(id -un)" /var/lib/lumbung
 LUMBUNG_DATA_DIR=/var/lib/lumbung ./bin/lumbungd
 ```
 
-With no settings at all, lumbungd starts: it creates the data folder, `meta.db` and a service token, and listens on `127.0.0.1:4870`. Every setting is an environment variable; see [Configuration](/docs/reference/configuration/).
+Every setting is an environment variable; see [Configuration](/docs/reference/configuration/). Read the token with the same variable: `LUMBUNG_DATA_DIR=/var/lib/lumbung ./bin/lumbungd service-token`.
 
-## The CLI
+## The CLI on its own
 
 <!-- docs-test: skip builds from source -->
 ```sh
 go install github.com/zakiego/lumbung/apps/engine/cmd/lumbung@latest
 ```
 
-Or build it from a checkout as above. Then:
+`go install` puts `lumbung` in Go's bin folder. If the shell can't find it, add that folder to your `PATH`: `export PATH="$PATH:$(go env GOPATH)/bin"`. Then:
 
 ```sh
 lumbung version
 lumbung --help
 ```
 
-## Requirements
+A build from source reports `dev`.
 
-- A local disk for the data folder. SQLite's file locking doesn't work on network file systems.
-- Linux or macOS. On Linux, kernel 3.15 or newer (for open file description locks).
-- Memory: about 128 MiB per busy connection at most (`LUMBUNG_CONN_MAX_MEMORY`); an idle instance uses much less.
+## The dashboard without Docker
+
+The dashboard is a Node server. Build it once, then start it next to the engine:
+
+<!-- docs-test: skip builds the dashboard -->
+```sh
+pnpm install
+pnpm --filter @lumbung/client build
+pnpm --filter @lumbung/dashboard build
+cd apps/dashboard
+NODE_ENV=production HOST=127.0.0.1 PORT=4871 \
+  LUMBUNG_ENGINE_URL=http://127.0.0.1:4870 \
+  LUMBUNG_SERVICE_TOKEN_FILE=../engine/data/secrets/service-token \
+  LUMBUNG_DASHBOARD_URL=http://127.0.0.1:4871 \
+  node .output/server/index.mjs
+```
+
+Open `http://127.0.0.1:4871/app`, the address in `LUMBUNG_DASHBOARD_URL`. Its own data goes in `./data` here; set `LUMBUNG_DASHBOARD_DATA_DIR` to put it elsewhere. [Use the dashboard](/docs/guides/dashboard/) takes it from the setup page.

@@ -3,7 +3,7 @@ title: Use the dashboard
 description: Set up the owner, work in workspaces, invite people into the ones they need, and sign in with a password or a passkey.
 ---
 
-The dashboard runs next to the engine and talks to it through the same REST API you use. With the repository's `compose.yaml` it answers at `http://localhost:4871/app`.
+The dashboard runs next to the engine and talks to it through the same REST API you use. With the repository's `compose.yaml` it answers at `http://localhost:4871/app`. Without Docker, see [Install](/docs/install/#the-dashboard-without-docker).
 
 ## Set up the owner
 
