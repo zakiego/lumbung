@@ -20,8 +20,6 @@ func cliReference() []byte {
 	b.WriteString(`---
 title: CLI
 description: Every lumbung command and flag, generated from the CLI's own help.
-sidebar:
-  order: 3
 ---
 
 `)

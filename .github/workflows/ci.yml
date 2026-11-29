@@ -85,7 +85,7 @@ jobs:
         run: |
           pnpm --filter @lumbung/engine docs:gen
           pnpm --filter @lumbung/engine sdk:gen
-          git diff --exit-code -- apps/site/src/content/docs/docs/reference packages/client/src/generated.ts
+          git diff --exit-code -- apps/site/content/docs/reference packages/client/src/generated.ts
 
   fuzz:
     runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.RUNS_ON || '"ubuntu-latest"') }}
@@ -132,7 +132,7 @@ jobs:
       - name: Dashboard configuration page matches the code
         run: |
           pnpm --filter @lumbung/dashboard docs:gen
-          git diff --exit-code -- apps/site/src/content/docs/docs/reference/dashboard-configuration.md
+          git diff --exit-code -- apps/site/content/docs/reference/dashboard-configuration.md
       - run: pnpm check:links
       # Every code sample in the docs runs against a live engine.
       - run: pnpm docs:test

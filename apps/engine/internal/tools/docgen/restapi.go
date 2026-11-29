@@ -78,8 +78,6 @@ func restAPI(specPath string) ([]byte, error) {
 	b.WriteString(`---
 title: REST API
 description: Every endpoint of the Lumbung REST API, generated from its OpenAPI document.
-sidebar:
-  order: 1
 ---
 
 `)

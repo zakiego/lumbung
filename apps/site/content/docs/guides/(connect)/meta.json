@@ -1,0 +1,5 @@
+{
+  "title": "Connect",
+  "defaultOpen": true,
+  "pages": ["node", "nextjs", "workers", "libsql", "drizzle"]
+}

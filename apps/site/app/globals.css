@@ -1,0 +1,302 @@
+/* The site's one Tailwind entry: the landing page's tokens and Fumadocs'
+   styles, so both halves read as one site. The landing-only CSS (the press
+   feel, the graphs' motion, the code colors) is in landing.css. */
+@layer ui-sdk;
+@import "tailwindcss";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+
+/* next-themes puts .light or .dark on <html>. Dark is the server default. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* The header goes solid when the reader asks for less transparency. */
+@custom-variant reduced-transparency (@media (prefers-reduced-transparency: reduce));
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-secondary-text: var(--secondary-text);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint: var(--faint);
+  --color-surface: var(--surface);
+  --color-code: var(--code);
+  --color-border: var(--border);
+  --color-hairline: var(--hairline);
+  --color-hover: var(--hover);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+
+  --ease-out-quad: var(--lb-ease-out-quad);
+  --ease-out-cubic: var(--lb-ease-out-cubic);
+  --ease-out-quart: var(--lb-ease-out-quart);
+}
+
+/* Dark is the default look. Neutrals do the work; indigo is only the focus
+   ring and selection. The --color-fd-* lines map the same tokens onto
+   Fumadocs, so the docs and the landing share one palette. */
+:root,
+.dark {
+  color-scheme: dark;
+  --background: #08090a;
+  --foreground: #f7f8f8;
+  --secondary-text: #d0d6e0;
+  --muted-foreground: #8a8f98;
+  --faint: #62666d;
+  --surface: #0f1011;
+  --code: #141516;
+  --border: #23252a;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hover: rgba(255, 255, 255, 0.08);
+  --primary: #e5e5e6;
+  --primary-hover: #ffffff;
+  --primary-foreground: #08090a;
+  --secondary: rgba(255, 255, 255, 0.05);
+  --secondary-hover: #191a1b;
+  --ring: #5e6ad2;
+  --success: #27a644;
+  --mark: #e8e2cf;
+
+  /* The docs' own steps: inline code and table rules. */
+  --lb-inline-code: #1c1c1f;
+  --lb-code-border: #34343a;
+  --lb-row-rule: #232326;
+  --lb-code-block: #101010;
+
+  /* Plain variables as well as theme tokens, so landing.css (not a Tailwind
+     file) and the ease-(--ease-*) utilities can read them. */
+  --lb-ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --lb-ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --lb-ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --ease-out-quad: var(--lb-ease-out-quad);
+  --ease-out-cubic: var(--lb-ease-out-cubic);
+  --ease-out-quart: var(--lb-ease-out-quart);
+
+  --color-fd-background: var(--background);
+  --color-fd-foreground: var(--foreground);
+  --color-fd-muted: var(--surface);
+  --color-fd-muted-foreground: var(--muted-foreground);
+  --color-fd-popover: var(--surface);
+  --color-fd-popover-foreground: var(--foreground);
+  --color-fd-card: var(--surface);
+  --color-fd-card-foreground: var(--foreground);
+  --color-fd-border: var(--border);
+  --color-fd-primary: var(--foreground);
+  --color-fd-primary-foreground: var(--background);
+  --color-fd-secondary: var(--code);
+  --color-fd-secondary-foreground: var(--foreground);
+  --color-fd-accent: var(--lb-inline-code);
+  --color-fd-accent-foreground: var(--foreground);
+  --color-fd-ring: var(--ring);
+  --color-fd-overlay: rgba(0, 0, 0, 0.85);
+}
+
+:root.light {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #282a30;
+  --secondary-text: #3c4149;
+  --muted-foreground: #6f6e77;
+  --faint: #8f8e96;
+  --surface: #f9f8f9;
+  --code: #f7f6f7;
+  --border: #e9e8ea;
+  --hairline: #e9e8ea;
+  --hover: rgba(0, 0, 0, 0.05);
+  --primary: #282a30;
+  --primary-hover: #08090a;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(0, 0, 0, 0.04);
+  --secondary-hover: rgba(0, 0, 0, 0.07);
+  --success: #1a7f34;
+  --mark: #1f2a1f;
+
+  --lb-inline-code: #f3f2f4;
+  --lb-code-border: #e9e8ea;
+  --lb-row-rule: #efeef0;
+  --lb-code-block: #f9f8f9;
+
+  --color-fd-secondary: #f3f2f4;
+  --color-fd-overlay: rgba(0, 0, 0, 0.3);
+}
+
+/* neutral.css gives the sidebar its own grays; keep it on the page's. */
+.dark #nd-sidebar,
+:root.light #nd-sidebar {
+  --color-fd-muted: var(--surface);
+  --color-fd-secondary: var(--code);
+  --color-fd-muted-foreground: var(--muted-foreground);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    background: var(--background);
+    /* Anchors and focused elements land below the 64px sticky header. */
+    scroll-padding-top: 80px;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  a,
+  button {
+    touch-action: manipulation;
+  }
+  button {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-feature-settings: "cv01", "ss03";
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: color-mix(in lch, #5e6ad2, black 10%);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 1px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* The docs. Unlayered on purpose: these win over Fumadocs' layered styles
+   without extra specificity. */
+
+/* Header: translucent glass over the page. */
+#nd-nav,
+#nd-subnav {
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+/* Sidebar: muted links, the current page in full color, no fills or rails. */
+#nd-sidebar a,
+#nd-sidebar button {
+  font-size: 0.875rem;
+  font-weight: 510;
+  transition: color 100ms var(--lb-ease-out-quad);
+}
+#nd-sidebar a:hover,
+#nd-sidebar button:hover {
+  background-color: transparent;
+  color: var(--secondary-text);
+}
+#nd-sidebar a[data-active="true"],
+#nd-sidebar a[data-active="true"]:hover {
+  background-color: transparent;
+  color: var(--foreground);
+}
+#nd-sidebar a[data-active="true"]::before {
+  display: none;
+}
+#nd-sidebar p {
+  font-size: 0.75rem;
+  font-weight: 510;
+  color: var(--muted-foreground);
+}
+
+/* Table of contents: small and quiet. */
+#nd-toc a {
+  font-size: 0.8125rem;
+}
+
+/* Title: a tighter, lighter heading. */
+#nd-page h1 {
+  font-weight: 590;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+/* Prose */
+.prose {
+  --tw-prose-body: var(--secondary-text);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-links: var(--foreground);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.prose :is(h1, h2, h3, h4, h5, h6):not(:where(.not-prose *)) {
+  font-weight: 590;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.prose :is(b, strong):not(:where(.not-prose *)) {
+  font-weight: 590;
+}
+/* Not a heading's own anchor link: headings stay plain. */
+.prose a:not(:where(.not-prose *, :is(h1, h2, h3, h4, h5, h6) *)) {
+  color: var(--foreground);
+  font-weight: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: var(--faint);
+  text-decoration-thickness: from-font;
+  text-underline-offset: clamp(2px, 0.175em, 4px);
+  transition: text-decoration-color 250ms var(--lb-ease-out-quad);
+}
+.prose a:not(:where(.not-prose *, :is(h1, h2, h3, h4, h5, h6) *)):hover {
+  text-decoration-color: currentColor;
+}
+
+/* Inline code */
+.prose :not(pre) > code:not(:where(.not-prose *)) {
+  padding: 0.1em 0.3em;
+  border: 1px solid var(--lb-code-border);
+  border-radius: 0.3em;
+  background: transparent;
+  font-size: 0.875em;
+}
+
+/* Tables: 14px, no zebra, hairline rows. */
+.prose table:not(:where(.not-prose *)) {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.prose :is(th, td):not(:where(.not-prose *)) {
+  border-bottom: 1px solid var(--lb-row-rule);
+}
+.prose th:not(:where(.not-prose *)) {
+  font-weight: 590;
+  border-bottom-color: var(--border);
+}
+
+.prose blockquote:not(:where(.not-prose *)) {
+  border-inline-start: 2px solid var(--lb-code-border);
+  padding-inline-start: 1.5rem;
+}
+
+/* Code blocks: a soft surface one step off the page, and long lines wrap
+   instead of scrolling the block sideways. */
+.prose figure.shiki {
+  background-color: var(--lb-code-block);
+}
+.prose pre,
+.prose pre code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.prose pre {
+  width: 100%;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+/* Screenshots: one per theme, named *-light.png and *-dark.png. */
+:root.light .prose img[src*="-dark."],
+.dark .prose img[src*="-light."] {
+  display: none;
+}
+.prose img[src*="/docs/screenshots/"] {
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+}

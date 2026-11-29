@@ -1,0 +1,15 @@
+{
+  "title": "Reference",
+  "pages": [
+    "rest-api",
+    "sdk",
+    "cli",
+    "mcp-tools",
+    "configuration",
+    "dashboard-configuration",
+    "error-codes",
+    "value-encoding",
+    "libsql-protocol",
+    "s3-api"
+  ]
+}

@@ -51,8 +51,6 @@ func mcpReference() ([]byte, error) {
 	b.WriteString(`---
 title: MCP tools
 description: Every tool the /mcp endpoint offers, with its inputs and hints, generated from the server.
-sidebar:
-  order: 4
 ---
 
 `)

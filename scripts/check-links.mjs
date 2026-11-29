@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// Checks every internal link and anchor in the built site (apps/site/dist).
-// A link to /docs/x/#y needs dist/docs/x/index.html to exist and to contain
+// Checks every internal link and anchor in the built site (apps/site/out).
+// A link to /docs/x/#y needs out/docs/x/index.html to exist and to contain
 // id="y". External links aren't fetched.
 //
-//   node scripts/check-links.mjs [dist folder]
+//   node scripts/check-links.mjs [out folder]
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { join, relative, resolve } from "node:path"
 
-const dist = resolve(process.argv[2] ?? "apps/site/dist")
-if (!existsSync(dist)) {
-  console.error(`check-links: ${dist} doesn't exist; build the site first`)
+const out = resolve(process.argv[2] ?? "apps/site/out")
+if (!existsSync(out)) {
+  console.error(`check-links: ${out} doesn't exist; build the site first`)
   process.exit(2)
 }
 
@@ -20,7 +20,7 @@ function walk(dir) {
   })
 }
 
-const pages = walk(dist).filter((p) => p.endsWith(".html"))
+const pages = walk(out).filter((p) => p.endsWith(".html"))
 const idCache = new Map()
 function ids(file) {
   if (!idCache.has(file)) {
@@ -30,10 +30,10 @@ function ids(file) {
   return idCache.get(file)
 }
 
-// Where a site path lands in dist, or null.
+// Where a site path lands in out, or null.
 function target(path) {
   const clean = decodeURIComponent(path).replace(/\/+$/, "")
-  for (const candidate of [join(dist, clean, "index.html"), join(dist, clean), join(dist, `${clean}.html`)]) {
+  for (const candidate of [join(out, clean, "index.html"), join(out, clean), join(out, `${clean}.html`)]) {
     if (existsSync(candidate) && statSync(candidate).isFile()) return candidate
   }
   return null
@@ -52,13 +52,13 @@ for (const page of pages) {
       if (!path.startsWith("/")) continue // relative asset paths from the theme
       file = target(path)
       if (!file) {
-        console.log(`${relative(dist, page)}: broken link ${link}`)
+        console.log(`${relative(out, page)}: broken link ${link}`)
         broken++
         continue
       }
     }
     if (hash && file.endsWith(".html") && !ids(file).has(decodeURIComponent(hash))) {
-      console.log(`${relative(dist, page)}: missing anchor ${link}`)
+      console.log(`${relative(out, page)}: missing anchor ${link}`)
       broken++
     }
   }

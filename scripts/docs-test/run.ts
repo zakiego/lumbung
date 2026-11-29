@@ -3,7 +3,7 @@
 //
 //   node scripts/docs-test/run.ts [page-filter]
 //
-// For each hand-written page under apps/site/src/content/docs/docs (generated
+// For each hand-written page under apps/site/content/docs (generated
 // reference pages are checked by drift tests instead), it starts a fresh
 // lumbungd, sets up a fixture, and runs the page's samples in order, sharing
 // one working folder:
@@ -43,7 +43,7 @@ import { fileURLToPath } from "node:url"
 import { startEngine, type Running } from "../../packages/client/test/engine.ts"
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..")
-const docsDir = join(root, "apps/site/src/content/docs/docs")
+const docsDir = join(root, "apps/site/content/docs")
 // Inside an example package, so samples resolve its dependencies:
 // examples/drizzle has @lumbung/client and drizzle, examples/libsql has
 // @libsql/client and drizzle.
@@ -147,7 +147,9 @@ async function runPage(page: Page, bin: string): Promise<{ ran: number; skipped:
   const rel = relative(docsDir, page.file)
   const workRoot = workRootOf(page.example)
   workRoots.add(workRoot)
-  const work = join(workRoot, rel.replace(/[/.]/g, "_"))
+  // Fumadocs folder groups like guides/(connect) put parentheses in the path;
+  // keep them out of the working folder so shell samples need no quoting.
+  const work = join(workRoot, rel.replace(/[/.()]/g, "_"))
   rmSync(work, { recursive: true, force: true })
   mkdirSync(join(work, "src"), { recursive: true })
   const engine = await startEngine(join(bin, "lumbungd"))
