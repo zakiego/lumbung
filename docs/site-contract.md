@@ -10,10 +10,10 @@ Primary task: see what Lumbung is in one screen, then go to the Quickstart (runn
 
 ## Landing page shape
 
-The section order is the one in `docs/style/ui.md`. For Lumbung (`apps/site/src/pages/index.astro`):
+The section order is the one in `docs/style/ui.md`. For Lumbung (`apps/site/app/(home)/page.tsx`):
 
 - Header: the mark and the name, then Docs, GitHub and, after a divider, the "Get started" pill.
-- Hero: the headline and the sentence from `src/lib/site.ts`, one "Get started" pill to `/docs/quickstart/`, and the Orbit graph. From 1024px the graph sits beside the copy.
+- Hero: the headline and the sentence from `lib/site.ts`, one "Get started" pill to `/docs/quickstart/`, and the Orbit graph. From 1024px the graph sits beside the copy.
 - Middle: six feature articles in a two-column grid, each with a graph or a code frame, a title, one sentence and a link to its docs page: Branches are SQLite files, Agents get their own branch, Works with libSQL clients, Files next to your data, Query from TypeScript, Runs on your machine.
 - Closing: "Branch your first database in five minutes", with "Get started" (`/docs/quickstart/`) and "Read the docs" (`/docs/`).
 - Footer: the shared links plus `llms.txt`.
@@ -31,10 +31,10 @@ The section order is the one in `docs/style/ui.md`. For Lumbung (`apps/site/src/
 
 Follows `docs/style/ui.md`. Specific to Lumbung:
 
-- Mark: the round granary, a cone roof over a drum of two stacked disks on stilts (`markPath` in `src/lib/site.ts`, from `public/favicon.svg`), in cream `#e8e2cf` on dark and `#1f2a1f` on light.
+- Mark: the round granary, a cone roof over a drum of two stacked disks on stilts (`markPath` in `lib/site.ts`, from `public/favicon.svg`), in cream `#e8e2cf` on dark and `#1f2a1f` on light.
 - Hero visual: Orbit, branches and files circling main (`DESIGN.md`, 2026-11-15). Main is drawn solid and the orbit lines are dotted. No labels: icons say which moon is a branch and which is the bucket.
 - Mono face: JetBrains Mono, to match the dashboard.
-- Theme: the landing follows the docs' theme choice (Starlight's key), else the system's, so it has a light mode (`src/layouts/Landing.astro`).
+- Theme: the landing follows the docs' theme choice (next-themes, set from the docs' theme switch), else the system's, so it has a light mode (`app/layout.tsx`).
 
 ## Docs
 
@@ -49,4 +49,4 @@ Follows `docs/style/ui.md`. Specific to Lumbung:
 
 - The Orbit loop is CSS only, so it runs before the island hydrates, and it has a pause control.
 - The feature graphs play once, the first time all of one is clear of the fold.
-- Reduced motion and no JS show the finished picture (`src/styles/landing.css`).
+- Reduced motion and no JS show the finished picture (`app/landing.css`).

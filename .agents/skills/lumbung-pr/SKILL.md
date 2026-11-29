@@ -17,7 +17,7 @@ description: Open a pull request in zakiego/lumbung the repo's way. Branches fro
    pnpm check:wording
    bash scripts/check-style.sh
    ```
-4. Changelog: if the change is user-visible, `## Unreleased` in `apps/site/src/content/docs/docs/changelog.md` has its line (`lumbung-changelog`), one short sentence. `node scripts/release.ts check` passes. Don't bump the version in the PR: that happens in the release PR (`lumbung-release`).
+4. Changelog: if the change is user-visible, `## Unreleased` in `apps/site/content/docs/changelog.md` has its line (`lumbung-changelog`), one short sentence. `node scripts/release.ts check` passes. Don't bump the version in the PR: that happens in the release PR (`lumbung-release`).
 5. Touched an API handler, a setting or an error code? Run `openapi:gen`, `docs:gen` and `sdk:gen` and commit the output.
 6. Docs changed? `pnpm docs:test` and `pnpm check:links` pass.
 - Visible change? You have before and after screenshots.

@@ -18,7 +18,7 @@ before="$(du -sk . | cut -f1)"
 
 # Dependency and build folders that an install or build recreates.
 # Not .wrangler: it holds local Worker state.
-names=(node_modules .output .nitro .tanstack .vite .astro .turbo coverage dist)
+names=(node_modules .output .nitro .tanstack .vite .next .source .turbo coverage dist out)
 
 expr=()
 for n in "${names[@]}"; do

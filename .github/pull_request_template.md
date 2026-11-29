@@ -12,4 +12,4 @@ TL;DR: <!-- one or two sentences on what changes for someone running Lumbung -->
 
 ## Changelog
 
-<!-- The line this PR adds under "## Unreleased" in apps/site/src/content/docs/docs/changelog.md, or "None: internal only". -->
+<!-- The line this PR adds under "## Unreleased" in apps/site/content/docs/changelog.md, or "None: internal only". -->

@@ -66,7 +66,7 @@ What changes with the dashboard stopped:
    cloudflared tunnel --config ~/.cloudflared/named-tunnel.yml ingress validate
    ```
 
-3. Site and Worker: create the Pages project for `apps/site`, put its real `*.pages.dev` hostname in `SITE_ORIGIN`, then check the preview before taking the route.
+3. Site and Worker: create the Pages project for `apps/site` (build command `pnpm --filter @lumbung/site build`, output folder `apps/site/out`), put its real `*.pages.dev` hostname in `SITE_ORIGIN`, then check the preview before taking the route.
 
    ```bash
    pnpm --filter @lumbung/edge deploy:preview
@@ -225,7 +225,7 @@ docker compose up -d --no-build --wait
 
 ## Releasing the product
 
-The product version lives in the root `package.json` and is tagged `vX.Y.Z`. `docs/style/git.md` has the rules, and `node scripts/release.ts` cuts, checks and tags a release. The changelog is the docs page `apps/site/src/content/docs/docs/changelog.md`.
+The product version lives in the root `package.json` and is tagged `vX.Y.Z`. `docs/style/git.md` has the rules, and `node scripts/release.ts` cuts, checks and tags a release. The changelog is the docs page `apps/site/content/docs/changelog.md`.
 
 The product version and the SDK version are separate lines. A `vX.Y.Z` tag never publishes the SDK, and a `client-vX.Y.Z` tag never releases the product.
 

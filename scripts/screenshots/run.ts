@@ -6,7 +6,7 @@
 // seeds them with a small made-up notes app, and captures every shot in a
 // light and a dark theme with the agent-browser CLI. Nothing outside the temp
 // folder is read or written, apart from the PNGs in
-// apps/site/src/assets/docs/screenshots/.
+// apps/site/public/docs/screenshots/.
 //
 // Settings:
 //   SCREENSHOTS_SKIP_BUILD=1   reuse apps/dashboard/.output instead of building
@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url"
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..")
 const engineDir = join(root, "apps/engine")
 const dashboardDir = join(root, "apps/dashboard")
-const outDir = join(root, "apps/site/src/assets/docs/screenshots")
+const outDir = join(root, "apps/site/public/docs/screenshots")
 const SESSION = "lumbung-docs-shots"
 const SCALE = process.env.SCREENSHOT_SCALE ?? "2"
 const MAX_BYTES = 300 * 1024

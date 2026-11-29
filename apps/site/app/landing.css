@@ -1,0 +1,141 @@
+/* The landing page's own styles, imported by app/(home)/page.tsx. Its tokens,
+   fonts and base styles are in globals.css, the site's one Tailwind entry. */
+
+/* Code from components/landing/code-block.tsx (shiki's css-variables theme):
+   a calm, vesper-like set on dark and its readable counterpart on light. */
+:root {
+  --syntax-background: transparent;
+  --syntax-foreground: #d0d6e0;
+  --syntax-token-keyword: #a0a0a0;
+  --syntax-token-string: #99ffe4;
+  --syntax-token-string-expression: #99ffe4;
+  --syntax-token-function: #ffc799;
+  --syntax-token-constant: #ffc799;
+  --syntax-token-parameter: #d0d6e0;
+  --syntax-token-punctuation: #8a8f98;
+  --syntax-token-comment: #8a8f98;
+  --syntax-token-link: #99ffe4;
+}
+:root.light {
+  --syntax-foreground: #282a30;
+  --syntax-token-keyword: #6f6e77;
+  --syntax-token-string: #0f7b6c;
+  --syntax-token-string-expression: #0f7b6c;
+  --syntax-token-function: #a04f00;
+  --syntax-token-constant: #a04f00;
+  --syntax-token-parameter: #282a30;
+  --syntax-token-punctuation: #6f6e77;
+  --syntax-token-comment: #6f6e77;
+  --syntax-token-link: #0f7b6c;
+}
+
+/* The press feel every button and pill shares. In a layer, so a utility's
+   own transition list on the same element still wins. */
+@layer components {
+  .press {
+    transition-property: background-color, color, scale;
+    transition-duration: 100ms;
+    transition-timing-function: var(--lb-ease-out-quad);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .press:active {
+      scale: 0.97;
+    }
+  }
+}
+
+/* The hero graph. The base styles are the finished picture, which is what
+   reduced motion and no JS show; the keyframes set the moons circling. The
+   loop is CSS only, so it runs before the island hydrates. */
+.orbit-spin,
+.orbit-unspin {
+  transform-origin: 0 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Only with JS, since the pause control needs it. */
+  html[data-js] .orbit-spin,
+  html[data-js] .orbit-unspin {
+    animation: orbit-spin var(--turn) linear infinite;
+  }
+  /* The same turn backwards keeps the moon upright. */
+  html[data-js] .orbit-unspin {
+    animation-direction: reverse;
+  }
+  html[data-js] .ring-pulse {
+    animation: ring-pulse 2.4s var(--lb-ease-out-cubic) var(--at, 0s) infinite;
+  }
+  /* Has to out-rank the rules above: their shorthand resets the play state. */
+  html[data-js] [data-stage][data-paused="true"] * {
+    animation-play-state: paused;
+  }
+
+  /* The feature graphs play once, when the script in app/(home)/page.tsx marks one
+     seen, and hold their first frame until then. Without JS they show the
+     finished picture, like reduced motion. */
+  html[data-js] .fg-draw {
+    animation: fg-draw 700ms cubic-bezier(0.455, 0.03, 0.515, 0.955) var(--at, 0s) both paused;
+  }
+  html[data-js] .fg-pop {
+    animation: fg-pop 300ms var(--lb-ease-out-cubic) var(--at, 0s) both paused;
+  }
+  html[data-js] .fg-fade {
+    animation: fg-fade 300ms var(--lb-ease-out-cubic) var(--at, 0s) both paused;
+  }
+  html[data-js] .fg-comet {
+    animation: fg-comet 700ms linear var(--at, 0s) both paused;
+  }
+  html[data-js] .fg[data-seen] * {
+    animation-play-state: running;
+  }
+}
+
+@keyframes orbit-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes ring-pulse {
+  from {
+    opacity: 0.6;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+
+@keyframes fg-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes fg-pop {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+@keyframes fg-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fg-comet {
+  from {
+    stroke-dashoffset: 0.16;
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: -1.02;
+    opacity: 1;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}

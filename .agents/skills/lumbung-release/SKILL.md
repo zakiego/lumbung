@@ -7,7 +7,7 @@ description: Release Lumbung. Tags the last merged release, picks the semver bum
 
 The maintainer doesn't pick versions. This run opens a release PR when `## Unreleased` has something in it. The maintainer merges that PR when they want the release out, and the next run tags it. No CI job, no GitHub Release.
 
-The version lives only in `"version"` in the root `package.json`. The changelog is `apps/site/src/content/docs/docs/changelog.md`. `node scripts/release.ts check` fails when the two disagree, and the site's test suite runs the same check. All mechanics go through `scripts/release.ts`, which runs on plain Node with no install.
+The version lives only in `"version"` in the root `package.json`. The changelog is `apps/site/content/docs/changelog.md`. `node scripts/release.ts check` fails when the two disagree, and the site's test suite runs the same check. All mechanics go through `scripts/release.ts`, which runs on plain Node with no install.
 
 PRs other than the release PR never bump the version, so parallel PRs can't fight over a number.
 
