@@ -1,11 +1,11 @@
 ---
 name: lumbung-changelog
-description: Add a Lumbung change to the Unreleased section of the docs changelog (apps/site/src/content/docs/docs/changelog.md). Use whenever a branch changes something a person running Lumbung would notice (a feature, a fix, a behavior or config change, a migration) and before opening its PR, or when asked to "add a changelog entry", "update the changelog" or "note this in the changelog".
+description: Add a Lumbung change to the Unreleased section of the docs changelog (apps/site/content/docs/changelog.md). Use whenever a branch changes something a person running Lumbung would notice (a feature, a fix, a behavior or config change, a migration) and before opening its PR, or when asked to "add a changelog entry", "update the changelog" or "note this in the changelog".
 ---
 
 # Lumbung changelog entry
 
-Every PR that changes what Lumbung does for the person running it adds its line to `## Unreleased` in `apps/site/src/content/docs/docs/changelog.md`, in the same PR. The release skill (`lumbung-release`) later moves that section under a version. Never write a version heading yourself, and never bump `package.json`.
+Every PR that changes what Lumbung does for the person running it adds its line to `## Unreleased` in `apps/site/content/docs/changelog.md`, in the same PR. The release skill (`lumbung-release`) later moves that section under a version. Never write a version heading yourself, and never bump `package.json`.
 
 ## Does this PR need one?
 
@@ -16,7 +16,7 @@ No: refactors with no visible effect, tests, internal tooling, typo fixes in cod
 ## How to write it
 
 1. Open the file and find `## Unreleased`. If its body is `Nothing yet.`, replace that line.
-2. Put the line under the category it belongs to, creating the heading if needed. Headings go in this order, and only these exist (`CATEGORIES` in `apps/site/src/lib/changelog.ts`):
+2. Put the line under the category it belongs to, creating the heading if needed. Headings go in this order, and only these exist (`CATEGORIES` in `apps/site/lib/changelog.ts`):
    - `### Breaking`: anything the person running it has to do on upgrade. Always first, entries have no type.
    - `### Databases`: branches, snapshots, the trash, import.
    - `### Storage`: buckets and the S3 API.

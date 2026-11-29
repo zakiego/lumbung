@@ -25,7 +25,7 @@ In scope:
 - Escaping the SQL sandbox to touch other files.
 - Exposing secrets.
 
-The isolation rules are described in [Security model](apps/site/src/content/docs/docs/concepts/security-model.md).
+The isolation rules are described in [Security model](apps/site/content/docs/concepts/security-model.md).
 
 Out of scope:
 

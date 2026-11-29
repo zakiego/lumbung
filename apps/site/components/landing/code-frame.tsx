@@ -11,8 +11,8 @@ import {
 import { CheckIcon, CopyIcon } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 
-// A minimal code block: the highlighted code comes in as children (rendered by
-// Astro's <Code>), scrolls sideways with an overlay scrollbar, and has a round
+// A minimal code block: the highlighted code comes in as children (rendered at
+// build time by code-block.tsx), scrolls sideways with an overlay scrollbar, and has a round
 // copy button that shows on hover. A right-edge fade marks code cut by the edge.
 export function CodeFrame({ code, label, copyLabel, children }: { code: string; label: string; copyLabel: string; children?: ReactNode }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle")
