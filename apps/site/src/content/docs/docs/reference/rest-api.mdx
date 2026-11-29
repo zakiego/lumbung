@@ -9,6 +9,14 @@ sidebar:
 
 Every endpoint is under `/v1` and needs `Authorization: Bearer <token>`. `{db}` and `{branch}` take a name or an id. The machine-readable document is served at `/v1/openapi.json` and committed as `apps/engine/openapi.json`.
 
+A request acts in the token's workspace; an instance token names one by putting `/v1/workspaces/{workspace}` in front of any path below.
+
+```sh
+curl -s http://127.0.0.1:4870/v1/databases/app/query \
+  -H "Authorization: Bearer $LUMBUNG_TOKEN" -H "Content-Type: application/json" \
+  -d '{"sql": "SELECT 1"}'
+```
+
 - Errors are `application/problem+json` with a stable `code`; see [Error codes](/docs/reference/error-codes/).
 - Values in rows and parameters use the typed encoding in [Value encoding](/docs/reference/value-encoding/).
 - Lists take `limit` (1 to 200, default 50) and `cursor`, and return `data` and `next_cursor` (empty on the last page).
@@ -1151,85 +1159,6 @@ Response `200`:
 | `data` (required) | AuditOut[] |  |
 | `next_cursor` (required) | string |  |
 
-## Instance
-
-### Read the audit log of every workspace and of the instance
-
-`GET /v1/instance/audit`
-
-| Parameter | In | Type | Description |
-|---|---|---|---|
-| `limit` | query | integer | Most items to return. |
-| `cursor` | query | string | The next_cursor from the previous page. |
-| `workspace` | query | string | Only entries of this workspace, by name or id. An id also finds a deleted workspace's entries. |
-
-Response `200`:
-
-| Field | Type | Description |
-|---|---|---|
-| `data` (required) | AuditOut[] |  |
-| `next_cursor` (required) | string |  |
-
-### List instance tokens
-
-`GET /v1/instance/tokens`
-
-| Parameter | In | Type | Description |
-|---|---|---|---|
-| `limit` | query | integer | Most items to return. |
-| `cursor` | query | string | The next_cursor from the previous page. |
-
-Response `200`:
-
-| Field | Type | Description |
-|---|---|---|
-| `data` (required) | TokenOut[] |  |
-| `next_cursor` (required) | string |  |
-
-### Create an instance token
-
-`POST /v1/instance/tokens`
-
-Request body:
-
-| Field | Type | Description |
-|---|---|---|
-| `access` (required) | string: read, write, admin | The token's level in every workspace. Only admin may manage workspaces, instance tokens and the instance audit log. |
-| `access_key` | boolean | Also make an S3 access key for this token. Its secret is shown once, like the token. |
-| `expires_in_days` | integer | 0: never expires. The expiry is capped at the creator's. |
-| `name` (required) | string |  |
-
-Response `201`:
-
-| Field | Type | Description |
-|---|---|---|
-| `access` (required) | string: read, write, admin | The token's level. For a workspace token it holds for everything in the workspace. For a grants token it is the highest level among its grants; each grant has its own. |
-| `access_key_id` (required) | string | The S3 access key id, when the token has an access key. |
-| `branch_id` (required) | string | When set, the token only reaches this branch. |
-| `bucket_id` (required) | string | For a bucket token, the bucket it reaches. |
-| `created_at` (required) | string |  |
-| `database_id` (required) | string | For a database token, the database it reaches. |
-| `expires_at` (required) | string or null |  |
-| `grants` (required) | GrantOut[] | What the token reaches below a whole workspace: one entry for a database or bucket token, several for a grants token, none for a workspace or instance token. |
-| `id` (required) | string |  |
-| `last_used_at` (required) | string or null |  |
-| `name` (required) | string |  |
-| `scope` (required) | string: instance, workspace, database, bucket, grants |  |
-| `secret_access_key` | string | The S3 secret access key, when access_key was set. Shown once. |
-| `service` (required) | boolean | The dashboard's service token. |
-| `token` (required) | string | The full token. Shown once; only its hash is stored. |
-| `workspace_id` (required) | string | The workspace the token belongs to. Empty for an instance token. |
-
-### Revoke an instance token
-
-`DELETE /v1/instance/tokens/{token_id}`
-
-| Parameter | In | Type | Description |
-|---|---|---|---|
-| `token_id` (required) | path | string |  |
-
-Response `204`: no content.
-
 ## Workspaces
 
 ### Get the workspace this request acts in
@@ -1402,4 +1331,83 @@ Response `200`:
 | `purge_after` (required) | string or null | When a trashed workspace is removed for good, or null. |
 | `updated_at` (required) | string |  |
 | `usage` | WorkspaceUsageOut | What the workspace holds now. Left out for a token that doesn't reach the whole workspace. |
+
+## Instance
+
+### Read the audit log of every workspace and of the instance
+
+`GET /v1/instance/audit`
+
+| Parameter | In | Type | Description |
+|---|---|---|---|
+| `limit` | query | integer | Most items to return. |
+| `cursor` | query | string | The next_cursor from the previous page. |
+| `workspace` | query | string | Only entries of this workspace, by name or id. An id also finds a deleted workspace's entries. |
+
+Response `200`:
+
+| Field | Type | Description |
+|---|---|---|
+| `data` (required) | AuditOut[] |  |
+| `next_cursor` (required) | string |  |
+
+### List instance tokens
+
+`GET /v1/instance/tokens`
+
+| Parameter | In | Type | Description |
+|---|---|---|---|
+| `limit` | query | integer | Most items to return. |
+| `cursor` | query | string | The next_cursor from the previous page. |
+
+Response `200`:
+
+| Field | Type | Description |
+|---|---|---|
+| `data` (required) | TokenOut[] |  |
+| `next_cursor` (required) | string |  |
+
+### Create an instance token
+
+`POST /v1/instance/tokens`
+
+Request body:
+
+| Field | Type | Description |
+|---|---|---|
+| `access` (required) | string: read, write, admin | The token's level in every workspace. Only admin may manage workspaces, instance tokens and the instance audit log. |
+| `access_key` | boolean | Also make an S3 access key for this token. Its secret is shown once, like the token. |
+| `expires_in_days` | integer | 0: never expires. The expiry is capped at the creator's. |
+| `name` (required) | string |  |
+
+Response `201`:
+
+| Field | Type | Description |
+|---|---|---|
+| `access` (required) | string: read, write, admin | The token's level. For a workspace token it holds for everything in the workspace. For a grants token it is the highest level among its grants; each grant has its own. |
+| `access_key_id` (required) | string | The S3 access key id, when the token has an access key. |
+| `branch_id` (required) | string | When set, the token only reaches this branch. |
+| `bucket_id` (required) | string | For a bucket token, the bucket it reaches. |
+| `created_at` (required) | string |  |
+| `database_id` (required) | string | For a database token, the database it reaches. |
+| `expires_at` (required) | string or null |  |
+| `grants` (required) | GrantOut[] | What the token reaches below a whole workspace: one entry for a database or bucket token, several for a grants token, none for a workspace or instance token. |
+| `id` (required) | string |  |
+| `last_used_at` (required) | string or null |  |
+| `name` (required) | string |  |
+| `scope` (required) | string: instance, workspace, database, bucket, grants |  |
+| `secret_access_key` | string | The S3 secret access key, when access_key was set. Shown once. |
+| `service` (required) | boolean | The dashboard's service token. |
+| `token` (required) | string | The full token. Shown once; only its hash is stored. |
+| `workspace_id` (required) | string | The workspace the token belongs to. Empty for an instance token. |
+
+### Revoke an instance token
+
+`DELETE /v1/instance/tokens/{token_id}`
+
+| Parameter | In | Type | Description |
+|---|---|---|---|
+| `token_id` (required) | path | string |  |
+
+Response `204`: no content.
 

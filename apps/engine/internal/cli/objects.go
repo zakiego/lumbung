@@ -61,7 +61,7 @@ func (a *app) bucketCmd() *cobra.Command {
 		},
 	})
 	cmd.AddCommand(&cobra.Command{
-		Use: "create NAME", Short: "Create a bucket (needs an instance admin token)", Args: cobra.ExactArgs(1),
+		Use: "create NAME", Short: "Create a bucket (needs an admin token for the whole workspace)", Args: cobra.ExactArgs(1),
 		Example: "  lumbung bucket create photos",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, _, err := a.client()
