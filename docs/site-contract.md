@@ -14,7 +14,7 @@ The section order is the one in `docs/style/ui.md`. For Lumbung (`apps/site/src/
 
 - Header: the mark and the name, then Docs, GitHub and, after a divider, the "Get started" pill.
 - Hero: the headline and the sentence from `src/lib/site.ts`, one "Get started" pill to `/docs/quickstart/`, and the Orbit graph. From 1024px the graph sits beside the copy.
-- Middle: six feature articles in a two-column grid, each with a graph or a code frame, a title, one sentence and a link to its docs page: Branches are full copies, Agents get their own branch, Works with libSQL clients, Files next to your data, Query from TypeScript, Runs on your machine.
+- Middle: six feature articles in a two-column grid, each with a graph or a code frame, a title, one sentence and a link to its docs page: Branches are SQLite files, Agents get their own branch, Works with libSQL clients, Files next to your data, Query from TypeScript, Runs on your machine.
 - Closing: "Branch your first database in five minutes", with "Get started" (`/docs/quickstart/`) and "Read the docs" (`/docs/`).
 - Footer: the shared links plus `llms.txt`.
 
