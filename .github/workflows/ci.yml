@@ -38,6 +38,7 @@ jobs:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         # Only the commits this event adds, so an old commit can't fail every run.
         run: |
           if [ "$EVENT" = pull_request ]; then
@@ -50,7 +51,7 @@ jobs:
           WORDING_COMMITS="$range" bash scripts/check-wording.sh
           # Dependabot's messages quote other projects' release notes, so the
           # writing rules skip its commits and PR text.
-          if [ "$GITHUB_ACTOR" != "dependabot[bot]" ]; then
+          if [ "$GITHUB_ACTOR" != "dependabot[bot]" ] && [ "$PR_AUTHOR" != "dependabot[bot]" ]; then
             STYLE_COMMITS="$range" bash scripts/check-style.sh
           else
             PR_TITLE= PR_BODY= bash scripts/check-style.sh
