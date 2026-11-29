@@ -16,7 +16,7 @@ Lumbung uses [semantic versioning](https://semver.org). Each release is a git ta
 
 - `POST /v1/tokens` (and `lumbung token create`) without a database, a bucket or grants makes a workspace token in the request's workspace. Make instance tokens at `POST /v1/instance/tokens`.
 - `GET /v1/audit` is the request's workspace. Read the log of the whole instance, and entries written before the upgrade, at `GET /v1/instance/audit`.
-- Revoked tokens are removed after `LUMBUNG_TRASH_RETENTION`, where they were kept forever before. Set that retention to how long you need them.
+- Revoked tokens are removed after `LUMBUNG_TRASH_RETENTION`, the same retention that keeps deleted databases and workspaces in the trash. They were kept forever before.
 - The service token and other instance tokens are listed at `GET /v1/instance/tokens`, not in `GET /v1/tokens`. Read them there.
 - Database, bucket, token and audit bodies have a `workspace_id`, and a token's `scope` can be `workspace`. Update clients that read these fields.
 - `LUMBUNG_AUDIT_MAX_ROWS` now applies to each workspace's entries. Check the value you set with that in mind.
