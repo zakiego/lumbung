@@ -78,7 +78,7 @@ A build from source reports `dev`.
 
 ## The dashboard without Docker
 
-The dashboard is a Node server. Build it once, then start it next to the engine:
+The dashboard is a Node server. Building it needs Node and pnpm, at the versions in the root `package.json`. Build it once from the repository root, then start it next to the engine:
 
 <!-- docs-test: skip builds the dashboard -->
 ```sh
@@ -88,9 +88,10 @@ pnpm --filter @lumbung/dashboard build
 cd apps/dashboard
 NODE_ENV=production HOST=127.0.0.1 PORT=4871 \
   LUMBUNG_ENGINE_URL=http://127.0.0.1:4870 \
+  LUMBUNG_PUBLIC_ENGINE_URL=http://127.0.0.1:4870 \
   LUMBUNG_SERVICE_TOKEN_FILE=../engine/data/secrets/service-token \
   LUMBUNG_DASHBOARD_URL=http://127.0.0.1:4871 \
   node .output/server/index.mjs
 ```
 
-Open `http://127.0.0.1:4871/app`, the address in `LUMBUNG_DASHBOARD_URL`. Its own data goes in `./data` here; set `LUMBUNG_DASHBOARD_DATA_DIR` to put it elsewhere. [Use the dashboard](/docs/guides/dashboard/) takes it from the setup page.
+Open `http://127.0.0.1:4871/app`, the address in `LUMBUNG_DASHBOARD_URL`. `LUMBUNG_PUBLIC_ENGINE_URL` is the engine address the Connect tab puts in its snippets; without it they show the dashboard's own address. Its own data goes in `./data` here; set `LUMBUNG_DASHBOARD_DATA_DIR` to put it elsewhere. [Use the dashboard](/docs/guides/dashboard/) takes it from the setup page.
