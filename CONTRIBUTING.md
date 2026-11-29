@@ -19,6 +19,8 @@ pnpm lint
 pnpm typecheck
 pnpm test
 pnpm check:wording
+bash scripts/check-style.sh
+node scripts/release.ts check
 ```
 
 CI runs the same checks. `AGENTS.md` lists every command, including the end-to-end test and the generators.
