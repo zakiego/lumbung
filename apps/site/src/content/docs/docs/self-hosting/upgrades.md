@@ -16,10 +16,13 @@ sidebar:
    docker compose exec -T engine lumbungd backup --to /data/backups --meta-only
    ```
 
-2. Pull the new version and rebuild:
+   This copy is for rolling back, not for surviving a lost disk, so it can sit in the data volume. If you mounted a backups folder (see [Backups](/docs/self-hosting/backups/)), use `/backups` in both commands.
+
+2. Note the commit you're on, to come back to it. Then pull the new version and rebuild:
 
    <!-- docs-test: skip builds an image -->
    ```sh
+   git rev-parse --short HEAD
    git pull
    docker compose up -d --build
    ```
@@ -30,7 +33,7 @@ sidebar:
    curl -s http://127.0.0.1:4870/health
    ```
 
-   `/health` reports the version and how many `meta.db` migrations are applied.
+   `/health` reports the version and how many `meta.db` migrations are applied. The version is `dev` unless you build with `LUMBUNG_VERSION` set, for example `LUMBUNG_VERSION=$(git describe --always) docker compose up -d --build`.
 
 Branch files are plain SQLite and don't change between versions.
 
@@ -80,7 +83,7 @@ If a new version migrated `meta.db`, an older binary refuses to serve it: `/heal
 
    <!-- docs-test: skip builds an image -->
    ```sh
-   git checkout v0.1.0
+   git checkout <the commit you noted>
    docker compose build engine dashboard
    ```
 
