@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createAgent } from "@ui-sdk/react/agent"
 import { describe, expect, test, vi } from "vitest"
-import { lastUiSdkWarning, settle } from "@/test/ui-sdk"
+import { lastUiSdkWarning, refOf, settle } from "@/test/ui-sdk"
 import * as worst from "@/test/worst-case"
 import { DeletedWorkspaces, LimitsForm, type LimitsPatch, MoveForm, UsageList, ofLimit } from "./workspace-settings"
 
@@ -455,10 +455,11 @@ describe("DeletedWorkspaces", () => {
     const labels = named().map((e) => e.label)
     for (const label of ["Restore agents", "Restore staging"]) expect(labels, label).toContain(label)
 
+    const restoreStaging = refOf(agent, "Restore staging")
     const same = await agent.act({
       steps: [
-        { ref: "Restore staging", action: "press" },
-        { ref: "Restore staging", action: "press", args: ["Restore"] },
+        { ref: restoreStaging, action: "press" },
+        { ref: restoreStaging, action: "press", args: ["Restore"] },
       ],
     })
     expect(same.ok, same.error?.message).toBe(true)
@@ -473,7 +474,7 @@ describe("DeletedWorkspaces", () => {
     const renamed = await agent.act({
       steps: [
         { ref: "Name", action: "setValue", args: ["agents-2"] },
-        { ref: "Restore agents", action: "press", args: ["Restore"] },
+        { ref: refOf(agent, "Restore agents"), action: "press", args: ["Restore"] },
       ],
     })
     expect(renamed.ok, renamed.error?.message).toBe(true)
