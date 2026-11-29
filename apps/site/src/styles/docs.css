@@ -416,3 +416,8 @@ site-search dialog {
     border-radius: 12px;
   }
 }
+
+/* Screenshots: one per theme, named *-light.png and *-dark.png. */
+:root[data-theme="light"] .sl-markdown-content img[src*="-dark."] { display: none; }
+:root[data-theme="dark"] .sl-markdown-content img[src*="-light."] { display: none; }
+.sl-markdown-content img[src*="/_astro/"] { border: 1px solid var(--sl-color-hairline); border-radius: 8px; }

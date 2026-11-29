@@ -8,10 +8,14 @@ export const getStaticPaths: GetStaticPaths = async () => {
 }
 
 // Drop MDX comments and docs-test markers: they mean nothing to a reader.
+// A screenshot's relative path is a dead link here, so the dark copy goes and
+// the light one becomes its alt text.
 function clean(body: string): string {
   return body
     .replace(/\{\/\*[\s\S]*?\*\/\}\n*/g, "")
     .replace(/<!--\s*docs-test:[^>]*-->\n*/g, "")
+    .replace(/^!\[[^\]]*\]\([^)]*-dark\.png\)$\n?/gm, "")
+    .replace(/^!\[([^\]]*)\]\([^)]*\)$/gm, "Screenshot: $1")
     .trim()
 }
 
