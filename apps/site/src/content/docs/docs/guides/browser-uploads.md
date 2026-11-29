@@ -1,8 +1,6 @@
 ---
 title: Upload from the browser
 description: Let users upload files straight to a bucket with presigned PUT URLs and CORS, without passing them through your server.
-sidebar:
-  order: 12
 ---
 
 Your server keeps the token. For each upload it asks Lumbung for a presigned PUT URL for one key, and the browser sends the file straight to that URL. The file never passes through your server, and the URL can't be used for any other key or after it expires.

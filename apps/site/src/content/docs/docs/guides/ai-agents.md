@@ -1,8 +1,6 @@
 ---
 title: Use from an AI agent
 description: Connect an MCP client, such as Claude Code, to Lumbung's /mcp endpoint and give the agent a safely scoped token.
-sidebar:
-  order: 9
 ---
 
 The engine serves the Model Context Protocol at `/mcp` (streamable HTTP). Agents get tools to list and create databases and branches, read schemas, run read-only queries, run writes, branch, diff and snapshot, and to create buckets and list, read, write and presign objects in them. The [MCP tools reference](/docs/reference/mcp-tools/) lists them all.

@@ -2,7 +2,7 @@
 title: Tokens and scopes
 description: How API tokens look, what each scope and access level allows, and how the dashboard's service token works.
 sidebar:
-  order: 5
+  order: 4
 ---
 
 Every request carries a token:

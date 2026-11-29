@@ -2,7 +2,7 @@
 title: Buckets and objects
 description: Files next to your databases, in buckets, reachable over an S3-compatible API, the REST API, the SDK, the CLI and MCP.
 sidebar:
-  order: 4
+  order: 6
 ---
 
 A bucket holds files, called objects. Buckets live in a [workspace](/docs/concepts/workspaces/) next to your databases, behind the same tokens, and show up in the dashboard, the CLI, the SDK and MCP.

@@ -79,7 +79,37 @@ export default defineConfig({
           ],
         },
         { label: "Concepts", items: [{ autogenerate: { directory: "docs/concepts" } }] },
-        { label: "Guides", items: [{ autogenerate: { directory: "docs/guides" } }] },
+        {
+          label: "Guides",
+          // Explicit, so guides are grouped by task. Add a new guide here.
+          items: [
+            { slug: "docs/guides/dashboard" },
+            {
+              label: "Connect",
+              items: [
+                { slug: "docs/guides/node" },
+                { slug: "docs/guides/nextjs" },
+                { slug: "docs/guides/workers" },
+                { slug: "docs/guides/libsql" },
+                { slug: "docs/guides/drizzle" },
+              ],
+            },
+            {
+              label: "Schema and branches",
+              items: [
+                { slug: "docs/guides/migrations" },
+                { slug: "docs/guides/branch-per-pr" },
+                { slug: "docs/guides/import" },
+                { slug: "docs/guides/backup-restore" },
+              ],
+            },
+            {
+              label: "Files",
+              items: [{ slug: "docs/guides/files-node" }, { slug: "docs/guides/s3-clients" }, { slug: "docs/guides/browser-uploads" }],
+            },
+            { label: "Agents", items: [{ slug: "docs/guides/ai-agents" }] },
+          ],
+        },
         { label: "Reference", items: [{ autogenerate: { directory: "docs/reference" } }] },
         { label: "Self-hosting", items: [{ autogenerate: { directory: "docs/self-hosting" } }] },
         {

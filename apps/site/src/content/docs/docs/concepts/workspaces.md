@@ -2,7 +2,7 @@
 title: Workspaces
 description: A workspace owns databases, buckets and tokens. A token for a workspace manages what is inside it and can't tell that anything outside exists.
 sidebar:
-  order: 4.5
+  order: 5
 ---
 
 A workspace is a space that owns databases, buckets and tokens. Give an app or an AI agent a token for a workspace and it can make as many databases and buckets as it needs, by itself, and reach only its own.

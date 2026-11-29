@@ -2,7 +2,7 @@
 title: Limits
 description: The limits on statements, results and storage, their defaults, and the error each one returns.
 sidebar:
-  order: 6
+  order: 7
 ---
 
 Every limit has a default that suits a small team on one machine, and every one can be changed with an environment variable. The [Configuration](/docs/reference/configuration/) page lists them all.

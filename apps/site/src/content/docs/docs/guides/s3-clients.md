@@ -1,8 +1,6 @@
 ---
 title: Use an S3 client
 description: Point the AWS SDK, or any S3 client that takes an endpoint, at a Lumbung instance and work with buckets unchanged.
-sidebar:
-  order: 11
 ---
 
 <!-- docs-test: example s3 -->

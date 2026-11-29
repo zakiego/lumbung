@@ -1,8 +1,6 @@
 ---
 title: Back up and restore
 description: Snapshots for undo inside Lumbung, and lumbungd backup for copies outside it.
-sidebar:
-  order: 7
 ---
 
 There are two tools, for two jobs:

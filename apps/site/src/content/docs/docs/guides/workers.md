@@ -1,8 +1,6 @@
 ---
 title: Connect from Workers
 description: Query Lumbung from a Cloudflare Worker with @lumbung/client.
-sidebar:
-  order: 2
 ---
 
 `@lumbung/client` only needs `fetch`, so it runs in a Worker unchanged. Keep the token in a secret, not in code:
