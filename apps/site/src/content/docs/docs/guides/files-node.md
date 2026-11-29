@@ -94,7 +94,7 @@ Revoking the token ends every URL it signed. To publish a whole bucket instead, 
 
 ## Manage buckets
 
-With an instance admin token, `client.buckets` lists, creates, updates and deletes buckets:
+With an admin token for the whole workspace, `client.buckets` lists, creates, updates and deletes buckets:
 
 ```ts
 import { createClient } from "@lumbung/client"

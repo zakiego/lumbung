@@ -5,7 +5,7 @@ sidebar:
   order: 7
 ---
 
-One database can never read or write another database's file, `meta.db`, or anything else on disk. Every statement a client sends runs under these rules, whichever way it arrives: REST, SDK, CLI or MCP.
+One database can never read or write another database's file, `meta.db`, or anything else on disk. Every statement a client sends runs under these rules, whichever way it arrives: REST, the SDK, the CLI, MCP or the libSQL protocol.
 
 ## What a statement can't do
 
