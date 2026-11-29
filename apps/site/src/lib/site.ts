@@ -22,10 +22,11 @@ export const dark = {
 
 // Bump this when the Open Graph cards change, so a link shared before fetches
 // the new one.
-export const ogVersion = 4
+export const ogVersion = 5
 
 // Dark first, matching the landing page; light follows the docs' theme.
 export const themeColor = { dark: dark.background, light: "#ffffff" }
 
-// The granary mark from public/favicon.svg, on a 32-unit grid.
-export const markPath = "M16 3 3 13h4v9h18v-9h4L16 3Zm-5 12h10v5H11v-5Zm-2 9h2v5H9v-5Zm12 0h2v5h-2v-5Z"
+// The mark from public/favicon.svg, on a 32-unit grid: a round granary, a
+// cone roof over a drum of two stacked disks (a database), on stilts.
+export const markPath = "M16 1.2 1.4 11.6A14.6 3.65 0 0 0 30.6 11.6ZM5.4 15.51A14.6 3.65 0 0 0 26.6 15.51V18.2A10.6 2.65 0 0 1 5.4 18.2ZM5.4 20.2A10.6 2.65 0 0 0 26.6 20.2V22.4A10.6 2.65 0 0 1 5.4 22.4ZM7.6 27H11.4V30.6H7.6ZM20.6 27H24.4V30.6H20.6Z"

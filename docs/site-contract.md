@@ -31,7 +31,7 @@ The section order is the one in `docs/style/ui.md`. For Lumbung (`apps/site/src/
 
 Follows `docs/style/ui.md`. Specific to Lumbung:
 
-- Mark: the granary (`markPath` in `src/lib/site.ts`, from `public/favicon.svg`), in cream `#e8e2cf`.
+- Mark: the round granary, a cone roof over a drum of two stacked disks on stilts (`markPath` in `src/lib/site.ts`, from `public/favicon.svg`), in cream `#e8e2cf` on dark and `#1f2a1f` on light.
 - Hero visual: Orbit, branches and files circling main (`DESIGN.md`, 2026-11-15). Main is drawn solid and the orbit lines are dotted. No labels: icons say which moon is a branch and which is the bucket.
 - Mono face: JetBrains Mono, to match the dashboard.
 - Theme: the landing follows the docs' theme choice (Starlight's key), else the system's, so it has a light mode (`src/layouts/Landing.astro`).
