@@ -101,7 +101,9 @@ test("an agent can find and press the pause control", async () => {
   expect(entries.length).toBeGreaterThan(0)
   for (const entry of entries) expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy()
 
-  const result = await act(async () => agent.act({ steps: [{ ref: "Pause animation", action: "setPressed", args: [true] }] }))
+  // Not inside act(): agent.act waits for the toggle to re-render, and act()
+  // would hold that render back until the callback returns.
+  const result = await agent.act({ steps: [{ ref: "Pause animation", action: "setPressed", args: [true] }] })
   expect(result.ok).toBe(true)
   expect(pause().getAttribute("aria-pressed")).toBe("true")
 })
