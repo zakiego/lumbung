@@ -14,6 +14,7 @@
     "test": "pnpm -r --workspace-concurrency=1 test",
     "lint": "pnpm -r --workspace-concurrency=1 --if-present lint",
     "check:wording": "bash scripts/check-wording.sh",
+    "check:style": "bash scripts/check-style.sh",
     "docs:test": "node scripts/docs-test/run.ts",
     "e2e": "node scripts/e2e/run.ts",
     "proof:workspaces": "node scripts/workspace-proof/run.ts",

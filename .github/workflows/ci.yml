@@ -28,6 +28,7 @@ jobs:
         with:
           fetch-depth: 0 # the check reads commit messages
       - run: bash scripts/check-wording.test.sh
+      - run: bash scripts/check-style.test.sh
       - name: Check wording
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -47,6 +48,13 @@ jobs:
             range="origin/$DEFAULT_BRANCH..$GITHUB_SHA"
           fi
           WORDING_COMMITS="$range" bash scripts/check-wording.sh
+          # Dependabot's messages quote other projects' release notes, so the
+          # writing rules skip its commits and PR text.
+          if [ "$GITHUB_ACTOR" != "dependabot[bot]" ]; then
+            STYLE_COMMITS="$range" bash scripts/check-style.sh
+          else
+            PR_TITLE= PR_BODY= bash scripts/check-style.sh
+          fi
 
   engine:
     runs-on: ${{ fromJSON((github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.RUNS_ON || '"ubuntu-latest"') }}
