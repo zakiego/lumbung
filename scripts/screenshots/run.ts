@@ -127,13 +127,27 @@ function browser(...args: string[]): string {
 }
 
 function shoot(url: string, file: string, theme: string, waitText: string, before?: () => void) {
-  browser("open", url)
-  browser("storage", "local", "set", "lumbung.theme", theme)
-  browser("reload")
-  browser("wait", "--text", waitText)
-  before?.()
-  browser("wait", "500")
-  browser("screenshot", join(outDir, `${file}-${theme}.png`))
+  try {
+    browser("open", url)
+    browser("storage", "local", "set", "lumbung.theme", theme)
+    browser("reload")
+    browser("wait", "--text", waitText)
+    before?.()
+    browser("wait", "500")
+    browser("screenshot", join(outDir, `${file}-${theme}.png`))
+  } catch (err) {
+    // Leave the page behind, outside the temp folder that cleanup removes, so a
+    // stuck wait can be read.
+    const debug = join(tmpdir(), `lumbung-shots-failed-${file}-${theme}.png`)
+    try {
+      browser("screenshot", debug)
+      log(`failed at ${file}-${theme} on ${browser("eval", "location.href").trim()}, page in ${debug}`)
+      log(browser("snapshot").slice(0, 3000))
+    } catch {
+      // The browser is gone too; the original error says why.
+    }
+    throw err
+  }
   log(`shot ${file}-${theme}.png`)
 }
 
@@ -277,7 +291,14 @@ async function main() {
       `${ws}/db/app/sql`,
       "Run",
       () => {
-        browser("fill", "textarea", "SELECT id, email, name FROM users")
+        // The editor is the textarea in <main>: the branch picker in the header
+        // keeps a hidden one of its own. The page is server-rendered, so wait
+        // for React to own the editor (text typed earlier is wiped when the page
+        // hydrates), then check the text stuck before pressing Run.
+        const query = "SELECT id, email, name FROM users"
+        browser("wait", "--fn", "Object.keys(document.querySelector('main textarea') ?? {}).some((k) => k.startsWith('__reactProps'))")
+        browser("fill", "main textarea", query)
+        browser("wait", "--fn", `document.querySelector('main textarea')?.value === ${JSON.stringify(query)}`)
         browser("find", "role", "button", "click", "--name", "Run", "--exact")
         browser("wait", "--text", "hana@example.com")
       },
