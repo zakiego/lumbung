@@ -61,13 +61,13 @@ test("the tab list is named for its page, and the tabs lead to that page", async
   expect(screen.queryByRole("tablist", { name: "Tokens scope" })).toBeNull()
 })
 
-test("clicking a tab changes the URL, and the page follows the scope it is given", async () => {
+test("clicking a tab selects it at once, and the URL follows", async () => {
   const user = userEvent.setup()
   const { router } = await frame(true)
   await user.click(screen.getByRole("tab", { name: "Instance" }))
+  // ui-sdk wants a controlled value updated right away, even when a navigation follows.
+  expect(screen.getByRole("tab", { name: "Instance" }).getAttribute("aria-selected")).toBe("true")
   await waitFor(() => expect(router.state.location.href).toBe("/w/agents/tokens?scope=instance"))
-  // The route decides the scope: until it passes "instance" back, Workspace stays selected.
-  expect(screen.getByRole("tab", { name: "Workspace" }).getAttribute("aria-selected")).toBe("true")
 })
 
 const onPage = () => agent.snapshot().filter((e) => !e.offPage && e.component !== "more")
