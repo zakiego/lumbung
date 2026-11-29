@@ -24,7 +24,7 @@ const dots = (r: number) => Math.round((Math.PI * (3 * (1 + TILT) - Math.sqrt((3
 // inside a flattened group, then unspun and unflattened so it stays upright.
 export function Orbit() {
   return (
-    <Stage label="The main database sits in the middle. Two branches and a file bucket circle it.">
+    <Stage label="The main SQLite database sits in the middle. Two branches and a file bucket circle it.">
       <svg viewBox="0 0 440 320" className="notranslate mx-auto block w-full max-w-[520px]" aria-hidden="true">
         {moons.map((moon) => (
           <ellipse

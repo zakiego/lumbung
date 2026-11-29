@@ -5,7 +5,7 @@ export const site = {
   title: "Lumbung: SQLite and file storage on your own server",
   headline: "SQLite and file storage on your own server",
   tagline: "Branch a database before you change it",
-  description: "Branch a database before you change it, and keep files next to it.",
+  description: "Every database is a plain SQLite file you can branch before you change it.",
   github: "https://github.com/zakiego/lumbung",
   ogAlt: "Lumbung: SQLite and file storage on your own server",
 }
@@ -22,7 +22,7 @@ export const dark = {
 
 // Bump this when the Open Graph cards change, so a link shared before fetches
 // the new one.
-export const ogVersion = 3
+export const ogVersion = 4
 
 // Dark first, matching the landing page; light follows the docs' theme.
 export const themeColor = { dark: dark.background, light: "#ffffff" }
