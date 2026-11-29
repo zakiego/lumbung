@@ -21,18 +21,9 @@ The files stay plain SQLite: you can download any branch as a SQLite file, or [i
 
 ## How the parts fit
 
-```text
-             browser                       apps, agents, CLI
-                │                                  │
-        ┌───────▼────────┐   REST + service   ┌────▼──────────────────────┐
-        │   dashboard    │ ─────── token ───▶ │  lumbungd (engine)        │
-        │    web app     │                    │  /v1 REST   /mcp   /libsql│
-        │                │                    │  /v1/s3     /health       │
-        └────────────────┘                    └────┬──────────────────────┘
-                                                   │
-                                     meta.db + one SQLite file per branch
-                                     + object files, on local disk
-```
+<ArchitectureDiagram>
+The dashboard, your apps and agents, and the CLI all reach the engine, `lumbungd`, over one HTTP API: REST under `/v1`, S3 under `/v1/s3`, libSQL, MCP and `/health`. The engine runs on your server and keeps everything in one data folder: `meta.db`, one SQLite file per branch, and the files in your buckets.
+</ArchitectureDiagram>
 
 - **Engine** (`lumbungd`): one program. It serves everything below and keeps its data in one folder: `meta.db` for its own records, one SQLite file per branch, and the files in your buckets.
 - **Dashboard**: a web app that runs next to the engine and uses the same API you do.
