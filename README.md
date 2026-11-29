@@ -18,18 +18,7 @@ Self-hosted SQLite databases with branches. One server holds many databases, and
 
 ## How it works
 
-```
-             browser                       apps, agents, CLI
-                │                                  │
-        ┌───────▼────────┐   REST + service   ┌────▼──────────────────────┐
-        │   dashboard    │ ─────── token ───▶ │  lumbungd (engine)        │
-        │ TanStack Start │                    │  /v1 REST   /mcp   /libsql│
-        │  Better Auth   │                    │  /v1/s3     /health       │
-        └────────────────┘                    └────┬──────────────────────┘
-                                                   │
-                                     meta.db + one SQLite file per branch
-                                     + object files, on local disk
-```
+![How Lumbung fits together: the dashboard, apps and agents, and the CLI reach the lumbungd engine over one HTTP API, and the engine keeps meta.db, one SQLite file per branch and object files in one data folder on your server](docs/diagrams/architecture.svg)
 
 | Part | Stack | Path |
 |---|---|---|
