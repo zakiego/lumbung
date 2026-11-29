@@ -20,8 +20,8 @@ Lumbung uses [semantic versioning](https://semver.org). Each release is a git ta
 - Instance tokens are made at `POST /v1/instance/tokens`. They and the service token are listed at `GET /v1/instance/tokens`, not in `GET /v1/tokens`.
 - Database, bucket, token and audit bodies have a `workspace_id`, and a token's `scope` can be `workspace`. Update clients that read these fields.
 - `LUMBUNG_AUDIT_MAX_ROWS` now applies to each workspace's entries. Check the value you set with that in mind.
-- Existing tokens keep working. Instance tokens stay instance tokens and act in the default workspace on the usual URLs, so there is nothing to do.
-- Dashboard addresses are `/app/w/<workspace>/...`. The old ones open the same page in the default workspace, so update saved links when you can.
+- Existing tokens keep working. Instance tokens stay instance tokens and act in the default workspace on the usual URLs.
+- Dashboard addresses are `/app/w/<workspace>/...`. The old ones open the same page in the default workspace.
 - Dashboard members and read-only people keep their role, in the default workspace.
 - Creating, renaming and deleting a database and reading the audit log take a workspace admin, where a member could before. Make admins of the people who need that.
 
