@@ -282,7 +282,8 @@ async function main() {
         browser("wait", "--text", "hana@example.com")
       },
     ],
-    ["branches", `${ws}/db/app/branches`, "pr-128"],
+    // Show the feature branch against main, so the diff reads "Added", as `lumbung branch diff` does.
+    ["branches", `${ws}/db/app/branches?branch=try-name-index&against=main`, "pr-128"],
     ["snapshots", `${ws}/db/app/snapshots`, "before cleanup"],
     ["bucket", `${ws}/buckets/photos`, "avatars"],
     ["tokens", `${ws}/tokens`, "agent-read"],
