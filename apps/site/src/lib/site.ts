@@ -22,7 +22,7 @@ export const dark = {
 
 // Bump this when the Open Graph cards change, so a link shared before fetches
 // the new one.
-export const ogVersion = 2
+export const ogVersion = 3
 
 // Dark first, matching the landing page; light follows the docs' theme.
 export const themeColor = { dark: dark.background, light: "#ffffff" }
