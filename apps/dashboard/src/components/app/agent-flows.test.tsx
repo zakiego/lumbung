@@ -7,6 +7,7 @@ import type { Member, MemberAccess } from "@/server/users"
 import { PromoteBranch, ResetBranch } from "./branches"
 import { BranchPicker } from "./db-frame"
 import { ImportForm } from "./db-settings"
+import { refOf } from "@/test/ui-sdk"
 import { MemberTable } from "./members"
 import { SnapshotTable } from "./snapshots"
 
@@ -131,7 +132,7 @@ test("an agent makes a member an owner, and the workspace roles leave the page",
   expect(result.ok, result.error?.message).toBe(true)
   expect(named()).not.toContain("Role in default")
   expect(named()).not.toContain("Workspaces")
-  const saved = await agent.act({ steps: [{ ref: "Access for Bo", action: "press", args: ["Save"] }] })
+  const saved = await agent.act({ steps: [{ ref: refOf(agent, "Access for Bo"), action: "press", args: ["Save"] }] })
   expect(saved.ok, saved.error?.message).toBe(true)
   await waitFor(() => expect(onAccess).toHaveBeenCalledWith(members[1], { owner: true }))
 })
@@ -152,11 +153,12 @@ test("an agent restores a snapshot to a new branch", async () => {
   render(<SnapshotTable snapshots={[snapshot]} canWrite onRestore={onRestore} onDelete={async () => {}} />)
   expect(named()).toContain("Restore before-migration")
 
+  const restore = refOf(agent, "Restore before-migration")
   const result = await agent.act({
     steps: [
-      { ref: "Restore before-migration", action: "press" },
+      { ref: restore, action: "press" },
       { ref: "New branch name", action: "setValue", args: ["main-fix"] },
-      { ref: "Restore before-migration", action: "press", args: ["Create branch"] },
+      { ref: restore, action: "press", args: ["Create branch"] },
     ],
   })
   expect(result.ok, result.error?.message).toBe(true)
@@ -168,9 +170,10 @@ test("deleting a snapshot needs a person's approval", async () => {
   render(<SnapshotTable snapshots={[snapshot]} canWrite onRestore={async () => {}} onDelete={onDelete} />)
   expect(named()).toContain("Delete before-migration")
 
+  const remove = refOf(agent, "Delete before-migration")
   const steps = [
-    { ref: "Delete before-migration", action: "press" },
-    { ref: "Delete before-migration?", action: "press", args: ["Delete snapshot"] },
+    { ref: remove, action: "press" },
+    { ref: remove, action: "press", args: ["Delete snapshot"] },
   ]
   approve = false
   expect((await agent.act({ steps })).ok).toBe(false)

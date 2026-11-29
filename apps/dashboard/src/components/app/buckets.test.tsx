@@ -7,6 +7,7 @@ import { expect, test, vi } from "vitest"
 import { publicObjectURL } from "@/lib/objects"
 import type { WorkspaceInfo } from "@/lib/workspace"
 import { renderWithRouter } from "@/test/router"
+import { refOf } from "@/test/ui-sdk"
 import {
   BucketTable,
   DEFAULT_OBJECT_SORT,
@@ -230,7 +231,7 @@ test("an agent opens an object's details, and deleting it needs a person's appro
   const sheet = await screen.findByRole("dialog", { name: "a.pdf" })
   for (const e of agent.snapshot().filter((e) => !e.offPage && e.component !== "more")) expect(e.label, `${e.component} ${e.ref} has no name`).toBeTruthy()
   fireEvent.click(within(sheet).getByRole("button", { name: "Delete" }))
-  const confirm = [{ ref: "Delete a.pdf?", action: "press", args: ["Delete object"] }]
+  const confirm = [{ ref: refOf(agent, "Delete a.pdf?"), action: "press", args: ["Delete object"] }]
   expect((await agent.act({ steps: confirm })).ok).toBe(false)
   expect(onDelete).not.toHaveBeenCalled()
   approve = true
