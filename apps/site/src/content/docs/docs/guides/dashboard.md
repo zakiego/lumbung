@@ -32,7 +32,7 @@ Open a database from the list. The branch picker in its header chooses which bra
 |---|---|
 | Overview | The branch map, the branch's size, table count, requests and last snapshot, a requests chart over the last 1, 6, 24 or 48 hours, a few connection snippets, and a **New branch** button |
 | Data | Browse tables and views a page at a time, filter rows by column, and (with write access) insert, edit and delete rows |
-| SQL | Run statements and see the result grid, or the query plan of one statement. Someone with the read-only role runs on a read-only connection |
+| SQL | Run statements and see the result grid, or the query plan of one statement. **History** reopens the last 50 statements run on this database, kept in your browser. Someone with the read-only role runs on a read-only connection |
 | Schema | Every table and view with its columns, types, defaults and primary key, and its indexes and triggers |
 | Branches | Every branch with its parent, size and expiry. Create a branch (copy from, delete after a number of days), and for the branch picked: protect it, rename it, change its expiry, make it the default, reset it, delete it, and compare its schema with another branch. See [Branches](/docs/concepts/branches/) |
 | Snapshots | Take a snapshot, restore one as a new branch, delete one, and set the branch's snapshot schedule (every so many minutes, keep last, keep days). See [Snapshots](/docs/concepts/snapshots/) |
