@@ -95,4 +95,4 @@ Lumbung uses [semantic versioning](https://semver.org). Each release is a git ta
 ### Site
 
 - Changed: The landing page uses the shared header and footer, with a credit line. ([#62](https://github.com/zakiego/lumbung/pull/62))
-- Changed: The landing page, its link preview and the first docs pages say up front that every branch is a plain SQLite file.
+- Changed: The landing page, its link preview and the first docs pages say up front that every branch is a plain SQLite file. ([#63](https://github.com/zakiego/lumbung/pull/63))
