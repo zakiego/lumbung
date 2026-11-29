@@ -3,7 +3,7 @@
 #
 #   bash scripts/dev.sh engine   lumbungd
 #   bash scripts/dev.sh dashboard  TanStack Start dev server
-#   bash scripts/dev.sh site     Astro dev server
+#   bash scripts/dev.sh site     Next.js dev server (landing and docs)
 #
 # The main checkout uses the documented ports (engine 4870, site 4872). A
 # linked worktree gets its own block of three ports in 4900-4997 (engine,
@@ -48,7 +48,7 @@ site)
   port=$((base + 2))
   echo "site: http://localhost:$port"
   cd "$root/apps/site"
-  exec ./node_modules/.bin/astro dev --port "$port"
+  exec ./node_modules/.bin/next dev --port "$port"
   ;;
 *)
   echo "usage: bash scripts/dev.sh engine|dashboard|site" >&2

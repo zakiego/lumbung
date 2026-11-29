@@ -4,7 +4,7 @@
 // command tree). CI runs it
 // and fails when the committed pages differ, so they can't drift.
 //
-//	go run ./internal/tools/docgen -out ../site/src/content/docs/docs/reference
+//	go run ./internal/tools/docgen -out ../site/content/docs/reference
 package main
 
 import (
@@ -63,8 +63,6 @@ func configuration() []byte {
 	b.WriteString(`---
 title: Configuration
 description: Every lumbungd setting, its environment variable and its default.
-sidebar:
-  order: 5
 ---
 
 `)
@@ -88,8 +86,6 @@ func errorCodes() []byte {
 	b.WriteString(`---
 title: Error codes
 description: Every error code the API returns, with its HTTP status.
-sidebar:
-  order: 6
 ---
 
 `)

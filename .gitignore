@@ -3,7 +3,9 @@ dist/
 .output/
 .nitro/
 .tanstack/
-.astro/
+.next/
+.source/
+out/
 .wrangler/
 .turbo/
 coverage/

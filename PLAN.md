@@ -25,7 +25,7 @@ Stating a compatibility fact is fine ("works with the libSQL client").
 | Engine | Go server `lumbungd`. Owns databases, branches, tokens, REST API, MCP |
 | Dashboard | TanStack Start (Nitro) + ui-sdk (ADR 0004), a client of the engine's API |
 | Dashboard login | Better Auth, invite-only: email and password plus passkeys, roles owner, member, read-only |
-| Site | Astro + Starlight: landing at `/`, docs at `/docs`, static on Cloudflare Pages |
+| Site | Next.js + Fumadocs: landing at `/`, docs at `/docs`, static on Cloudflare Pages (Astro + Starlight until 2026-11, moved to match the maintainer's other projects) |
 | Client API | Own REST API and own SDK first. libSQL wire protocol is a later milestone |
 | CLI | Go binary `lumbung`, same module as the engine |
 | Hosting | Engine and dashboard as Docker containers on one host. Site on Cloudflare Pages |
@@ -36,7 +36,7 @@ Stating a compatibility fact is fine ("works with the libSQL client").
 ```
 apps/engine      Go module. cmd/lumbungd (server), cmd/lumbung (CLI), internal/...
 apps/dashboard   TanStack Start: UI under /app, Better Auth, server functions that call the engine
-apps/site        Astro + Starlight: landing and docs
+apps/site        Next.js + Fumadocs: landing and docs
 apps/edge        Cloudflare Worker for our deployment: one hostname, routes to site, dashboard, engine
 packages/client  @lumbung/client: TypeScript SDK and the Drizzle adapter
 docs/adr         Short decision records (one file per decision)
@@ -261,7 +261,7 @@ Destructive actions need a typed confirmation. Every list has empty, loading and
 
 ## 11. Site and docs
 
-One Astro app: landing page at `/`, Starlight docs at `/docs`. Docs are written with each milestone, not at the end. A milestone isn't done until its pages exist.
+One Next.js app with Fumadocs: landing page at `/`, docs at `/docs` (built with Astro and Starlight until 2026-11). Docs are written with each milestone, not at the end. A milestone isn't done until its pages exist.
 
 Structure:
 

@@ -1,0 +1,4 @@
+{
+  "title": "Self-hosting",
+  "pages": ["docker-compose", "reverse-proxy", "backups", "upgrades", "monitoring", "hardening"]
+}

@@ -4,7 +4,7 @@ Self-hosted SQLite databases with branches. One server holds many databases, and
 
 [Website](https://lumbung.zakiego.com) · [Docs](https://lumbung.zakiego.com/docs) · [Changelog](https://lumbung.zakiego.com/docs/changelog)
 
-![The Lumbung dashboard: a workspace with three databases](apps/site/src/assets/docs/screenshots/overview-light.png)
+![The Lumbung dashboard: a workspace with three databases](apps/site/public/docs/screenshots/overview-light.png)
 
 ## Features
 
@@ -35,7 +35,7 @@ Self-hosted SQLite databases with branches. One server holds many databases, and
 |---|---|---|
 | Engine `lumbungd` and CLI `lumbung` | Go, pure-Go SQLite (no cgo), Huma for the OpenAPI spec | `apps/engine` |
 | Dashboard | TanStack Start on Nitro, ui-sdk, Better Auth | `apps/dashboard` |
-| Website and docs | Astro and Starlight | `apps/site` |
+| Website and docs | Next.js and Fumadocs | `apps/site` |
 | TypeScript SDK and Drizzle adapter | `@lumbung/client` on npm | `packages/client` |
 | Examples, tested in CI | Drizzle, `@libsql/client` | `examples/` |
 

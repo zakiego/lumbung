@@ -27,7 +27,7 @@ CI runs the same checks. `AGENTS.md` lists every command, including the end-to-e
 
 ## Conventions
 
-- Commits, branches, pull requests and changelog entries follow [docs/style/git.md](docs/style/git.md). In short: [Conventional Commits](https://www.conventionalcommits.org), one logical change per commit, and a change someone running Lumbung would notice adds one line under `## Unreleased` in `apps/site/src/content/docs/docs/changelog.md`.
+- Commits, branches, pull requests and changelog entries follow [docs/style/git.md](docs/style/git.md). In short: [Conventional Commits](https://www.conventionalcommits.org), one logical change per commit, and a change someone running Lumbung would notice adds one line under `## Unreleased` in `apps/site/content/docs/changelog.md`.
 - Text follows [docs/style/writing.md](docs/style/writing.md), code follows [docs/style/code.md](docs/style/code.md), and anything visible follows [docs/style/ui.md](docs/style/ui.md). `bash scripts/check-style.sh` checks the writing rules.
 - `apps/engine/openapi.json`, the API reference pages and `packages/client/src/generated.ts` are generated. After changing an API handler, a setting or an error code, run `openapi:gen`, `docs:gen` and `sdk:gen` and commit the output.
 - Docs ship with the feature, and code samples in the docs must pass `pnpm docs:test`.

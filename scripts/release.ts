@@ -15,14 +15,14 @@
 import { execFileSync } from "node:child_process"
 import { readFileSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
-import { NO_RELEASE, bumpVersion, checkChangelog, compareVersions, cutRelease, parseChangelog, suggestBump, type Bump } from "../apps/site/src/lib/changelog.ts"
+import { NO_RELEASE, bumpVersion, checkChangelog, compareVersions, cutRelease, parseChangelog, suggestBump, type Bump } from "../apps/site/lib/changelog.ts"
 
 // ---- Per repo. Everything below this block is the same in every repo. ----
 
 // The name in the tag message: "<PRODUCT> 0.2.0 (2026-11-20)".
 const PRODUCT = "Lumbung"
 // The changelog, from the repo root.
-const CHANGELOG_PATH = "apps/site/src/content/docs/docs/changelog.md"
+const CHANGELOG_PATH = "apps/site/content/docs/changelog.md"
 
 // --------------------------------------------------------------------------
 
