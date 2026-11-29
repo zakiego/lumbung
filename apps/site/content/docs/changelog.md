@@ -96,3 +96,4 @@ Lumbung uses [semantic versioning](https://semver.org). Each release is a git ta
 
 - Changed: The landing page uses the shared header and footer, with a credit line. ([#62](https://github.com/zakiego/lumbung/pull/62))
 - Changed: The landing page, its link preview and the first docs pages say up front that every branch is a plain SQLite file. ([#63](https://github.com/zakiego/lumbung/pull/63))
+- Changed: The site runs on Next.js and Fumadocs, like the other projects. Page URLs, the Markdown copies and llms.txt stay the same. The sitemap is now /sitemap.xml.
