@@ -90,3 +90,7 @@ Lumbung uses [semantic versioning](https://semver.org). Each release is a git ta
 ### Self-hosting
 
 - Added: `lumbungd backup` and `lumbungd restore`.
+
+### Site
+
+- Changed: the landing page uses the shared header and footer, with a credit line.
