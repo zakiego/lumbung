@@ -1,37 +1,50 @@
 name: Bug report
-description: Something doesn't work the way the docs say it should.
+description: Something in Lumbung doesn't work the way the docs say it should.
 labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: For a security problem, don't open an issue. See SECURITY.md.
+      value: |
+        Found a security problem? Don't open an issue. See SECURITY.md for how to report it privately.
+        Remove tokens from anything you paste below.
   - type: textarea
     id: what
     attributes:
       label: What happened
-      description: What you did, what you expected, and what you got instead.
+      description: What you did, what you expected, and what happened instead.
     validations:
       required: true
   - type: textarea
-    id: repro
+    id: steps
     attributes:
       label: Steps to reproduce
-      description: The smallest set of commands or requests that shows the problem.
-      render: shell
-    validations:
-      required: true
-  - type: dropdown
-    id: part
-    attributes:
-      label: Part
-      options: [Engine (lumbungd), CLI (lumbung), Dashboard, TypeScript SDK, MCP, libSQL protocol, S3 API, Docs]
+      description: The smallest set of steps, commands or requests that shows the problem.
+      placeholder: |
+        lumbung db create app
+        lumbung query "SELECT 1" --db app
     validations:
       required: true
   - type: input
     id: version
     attributes:
       label: Version
-      description: Output of `lumbung version`, or the commit you built from.
+      description: "Output of `lumbung version`, or the commit you built from."
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Engine (lumbungd)
+        - CLI (lumbung)
+        - Dashboard
+        - TypeScript SDK
+        - MCP
+        - libSQL protocol
+        - S3 API
+        - Docs or site
+        - Other
   - type: textarea
     id: logs
     attributes:

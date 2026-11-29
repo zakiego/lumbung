@@ -1,13 +1,15 @@
-## What and why
+TL;DR: <!-- one or two sentences on what changes for someone running Lumbung -->
 
-<!-- One or two sentences. Link the issue if there is one. -->
+## What changed
 
-## How I checked it
+-
 
-<!-- Tests added or run, manual steps, screenshots for UI changes. -->
+## How I checked
 
-## Checklist
+<!-- Commands you ran and their result, e.g. "pnpm test passes". Before and after screenshots for visible changes. Generated files are up to date (`openapi:gen`, `docs:gen`, `sdk:gen`) if you touched a handler, a setting or an error code. Docs updated if behavior changed. -->
 
-- [ ] `pnpm lint`, `pnpm typecheck` and `pnpm test` pass
-- [ ] Generated files are up to date (`openapi:gen`, `docs:gen`, `sdk:gen`) if I touched a handler, setting or error code
-- [ ] Docs updated if behavior changed
+-
+
+## Changelog
+
+<!-- The line this PR adds under "## Unreleased" in apps/site/src/content/docs/docs/changelog.md, or "None: internal only". -->

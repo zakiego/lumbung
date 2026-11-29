@@ -1,14 +1,23 @@
-# Weekly dependency updates, grouped so each ecosystem opens at most one PR
-# for minor and patch bumps. Majors still come one PR each.
+# Dependency updates, grouped so each ecosystem opens at most one PR for
+# minor and patch bumps. Majors still come one PR each.
 version: 2
 updates:
+  - package-ecosystem: gomod
+    directory: /apps/engine
+    schedule:
+      interval: weekly
+    groups:
+      go-minor-and-patch:
+        update-types: [minor, patch]
+
+  # One pnpm workspace at the root covers every app.
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
-      npm-minor-patch:
+      npm-minor-and-patch:
         update-types: [minor, patch]
     ignore:
       # apps/site stays on TypeScript 6 until astro check supports 7. Every
@@ -16,18 +25,10 @@ updates:
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
 
-  - package-ecosystem: gomod
-    directory: /apps/engine
-    schedule:
-      interval: weekly
-    groups:
-      go-minor-patch:
-        update-types: [minor, patch]
-
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
       actions:
         patterns: ["*"]
@@ -35,4 +36,4 @@ updates:
   - package-ecosystem: docker
     directories: [/apps/engine, /apps/dashboard]
     schedule:
-      interval: weekly
+      interval: monthly
