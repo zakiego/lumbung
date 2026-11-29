@@ -49,6 +49,7 @@ node scripts/release.ts check         # the changelog and the root package.json 
 node scripts/release.ts suggest       # which bump Unreleased calls for, and the next version
 node scripts/release.ts open <bump>   # cut a release on release/vX.Y.Z and push it (the release skill runs this)
 pnpm e2e                              # end-to-end test (PLAN 13): builds lumbungd and the dashboard, boots both on free ports, walks setup to MCP (build the SDK first; E2E_SKIP_BUILD=1 reuses the dashboard build)
+pnpm screenshots                      # retake the docs screenshots: a throwaway lumbungd and dashboard with made-up data, captured with agent-browser into apps/site/src/assets/docs/screenshots (not in CI)
 pnpm proof:workspaces                 # workspace isolation through MCP (mcporter when installed), REST, libSQL and S3, against a fresh local lumbungd (PLAN 17)
 pnpm rehearse:upgrade                 # the upgrade to workspaces on a local copy: an engine from before them, migration 6, the ops/README.md steps, backup and restore
 pnpm --filter @lumbung/engine vulncheck   # govulncheck

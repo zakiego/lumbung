@@ -4,12 +4,12 @@ Self-hosted SQLite databases with branches. One server holds many databases, and
 
 [Website](https://lumbung.zakiego.com) · [Docs](https://lumbung.zakiego.com/docs) · [Changelog](https://lumbung.zakiego.com/docs/changelog)
 
-![Lumbung: SQLite and file storage on your own server](https://lumbung.zakiego.com/og/index.png)
+![The Lumbung dashboard: a workspace with three databases](apps/site/src/assets/docs/screenshots/overview-light.png)
 
 ## Features
 
 - Many SQLite databases on one server, each with branches you can change, diff, reset and promote without touching `main`.
-- Snapshots and restore per branch, a trash for deleted databases, nightly backup scripts and a restore check.
+- Snapshots and restore per branch, a trash for deleted databases, and `lumbungd backup` and `restore` for the whole instance.
 - An S3-compatible API for files, with buckets that live next to the databases.
 - Workspaces that keep one app's or agent's databases, buckets and tokens away from another's.
 - Scoped tokens: instance, workspace, database or bucket, with read, write or admin access.
@@ -74,7 +74,7 @@ Every setting is an environment variable, and all of them are optional. Secrets 
 | `LUMBUNG_DATA_DIR` | engine | `./data` | Where databases, objects and generated secrets live. Use a local disk. |
 | `LUMBUNG_ADDR` | engine | `127.0.0.1:4870` | Listen address. |
 | `LUMBUNG_DASHBOARD_URL` | dashboard | `http://localhost:4871` | The public address of the dashboard, without `/app`. Cookies and passkeys bind to it. |
-| `LUMBUNG_PUBLIC_ENGINE_URL` | dashboard | the dashboard's address | Engine address shown in connect snippets. |
+| `LUMBUNG_PUBLIC_ENGINE_URL` | dashboard | the dashboard's address (`http://localhost:4870` under Compose) | Engine address shown in connect snippets. |
 | `LUMBUNG_ENGINE_URL` | dashboard | `http://127.0.0.1:4870` | Where the dashboard reaches the engine. |
 | `LUMBUNG_SERVICE_TOKEN` | both | generated | Instance admin token the dashboard uses. |
 | `LUMBUNG_AUTH_SECRET` | dashboard | generated | Signs sessions, 32+ characters. |

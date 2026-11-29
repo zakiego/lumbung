@@ -1,8 +1,6 @@
 ---
 title: Import an existing SQLite file
 description: Bring a SQLite database file or a SQL dump into Lumbung, and download one back out.
-sidebar:
-  order: 8
 ---
 
 Any SQLite database file can become a Lumbung database. Create an empty database and import the file into its default branch:

@@ -1,8 +1,6 @@
 ---
 title: Back up and restore
 description: Snapshots for undo inside Lumbung, and lumbungd backup for copies outside it.
-sidebar:
-  order: 7
 ---
 
 There are two tools, for two jobs:
@@ -27,7 +25,7 @@ lumbung query "SELECT count(*) FROM users" --db app --branch before-cleanup
 lumbung branch promote before-cleanup --db app
 ```
 
-Restoring never overwrites a branch. Set a schedule to take snapshots automatically; see [Snapshots](/docs/concepts/snapshots/).
+Restoring never overwrites a branch. Set a schedule to take snapshots automatically; see [Snapshots](/docs/concepts/snapshots/#schedules).
 
 ## Backups
 

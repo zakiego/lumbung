@@ -108,7 +108,7 @@ test("object URL: the workspace, the bucket and the key, each encoded", () => {
   expect(q.get("key")).toBe("x&ws=default")
 })
 
-test("object table: read-only sees no delete, empty states, 1000 rows", async () => {
+test("object table: read-only sees no delete, and the empty states", async () => {
   const { unmount } = await render(<ObjectTable bucket="docs" prefix="" objects={[obj("a")]} prefixes={[]} canWrite={false} onDelete={noop} />)
   expect(screen.queryByRole("button", { name: /^Delete/ })).toBeNull()
   expect(screen.getByRole("link", { name: "Download a" })).toBeTruthy()
@@ -119,6 +119,11 @@ test("object table: read-only sees no delete, empty states, 1000 rows", async ()
   const folder = await render(<ObjectTable bucket="docs" prefix="a/" objects={[]} prefixes={[]} canWrite onDelete={noop} />)
   expect(screen.getByText("This folder is empty")).toBeTruthy()
   folder.unmount()
+})
+
+// Rendering 1000 rows in jsdom takes about 5s on a CI runner, right at the
+// default timeout, so this one gets room of its own.
+test("object table: 1000 rows", { timeout: 20_000 }, async () => {
   const many = await render(<ObjectTable bucket="docs" prefix="" objects={Array.from({ length: 1000 }, (_, i) => obj(`k${i}`, i))} prefixes={[]} canWrite onDelete={noop} />)
   expect(many.container.querySelectorAll("tbody tr")).toHaveLength(1000)
 })

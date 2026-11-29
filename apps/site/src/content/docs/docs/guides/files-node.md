@@ -1,8 +1,6 @@
 ---
 title: Store files from Node
 description: Upload, download, list and share files in a bucket from Node with @lumbung/client.
-sidebar:
-  order: 10
 ---
 
 `@lumbung/client` works with [buckets](/docs/concepts/buckets/) through the REST API, with the same token as your queries. It runs anywhere `fetch` does: Node, Bun, Workers and the browser.
@@ -94,7 +92,7 @@ Revoking the token ends every URL it signed. To publish a whole bucket instead, 
 
 ## Manage buckets
 
-With an instance admin token, `client.buckets` lists, creates, updates and deletes buckets:
+With an admin token for the whole workspace, `client.buckets` lists, creates, updates and deletes buckets:
 
 ```ts
 import { createClient } from "@lumbung/client"

@@ -39,7 +39,13 @@ func mcpReference() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	sort.Slice(tools, func(i, j int) bool { return tools[i].Name < tools[j].Name })
+	// get_playbook first, since the server tells agents to call it first.
+	sort.Slice(tools, func(i, j int) bool {
+		if (tools[i].Name == "get_playbook") != (tools[j].Name == "get_playbook") {
+			return tools[i].Name == "get_playbook"
+		}
+		return tools[i].Name < tools[j].Name
+	})
 
 	var b bytes.Buffer
 	b.WriteString(`---

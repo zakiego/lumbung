@@ -37,6 +37,7 @@ Lumbung uses [semantic versioning](https://semver.org). Each release is a git ta
 - Added: stats per branch.
 - Added: moving a database to another workspace. It takes an instance admin and revokes the tokens that reached it.
 - Changed: the database list no longer tells a token limited to some branches about the branches it can't reach.
+- Fixed: a statement that needs more memory than `LUMBUNG_CONN_MAX_MEMORY` fails with `memory_limit` and its connection is replaced. It used to be able to stop the engine.
 
 ### Storage
 
@@ -75,7 +76,7 @@ Lumbung uses [semantic versioning](https://semver.org). Each release is a git ta
 - Added: the TypeScript SDK `@lumbung/client` with a Drizzle adapter.
 - Added: the `lumbung` CLI with migrations and a SQL shell.
 - Added: `@lumbung/client` 0.2.0 has a `workspace` option, `client.workspaces`, `client.instance` and `move` on databases and buckets, with breaking changes listed in `packages/client/CHANGELOG.md`.
-- Added: `client.wait(cursor?, { timeout, signal })` in the SDK.
+- Added: `client.wait(cursor?, { timeout, signal })` in the SDK, in the release after 0.2.0.
 - Added: `lumbung workspace list|show|create|update|delete|restore|trash` in the CLI.
 - Added: `--workspace` on the CLI, also set by `LUMBUNG_WORKSPACE` or saved by `lumbung login --workspace`.
 - Added: `lumbung db move`, `lumbung bucket move` and `--instance` on the token commands.

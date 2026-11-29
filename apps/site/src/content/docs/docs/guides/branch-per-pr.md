@@ -1,8 +1,6 @@
 ---
 title: A branch per pull request
 description: Give every pull request its own copy of the database, run its migrations there, and delete it when the pull request closes.
-sidebar:
-  order: 6
 ---
 
 Each pull request gets a branch: a full copy of the default branch, with the pull request's migrations applied. Preview deployments point at it. The branch expires on its own if nobody cleans up.

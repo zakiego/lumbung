@@ -24,6 +24,62 @@ Every command takes these flags:
   -y, --yes[=true|false]    don't ask before destructive actions
 ```
 
+## lumbung login
+
+Save the engine URL and a token as a profile.
+
+Saves the engine URL and a token (and optionally a default database and, for an instance token, the workspace to act in) to the config file, mode 600, as the profile named by --profile (default "default"), and makes it current. The token is read from --token, LUMBUNG_TOKEN, or one line on standard input.
+
+```text
+lumbung login [flags]
+```
+
+```text
+      --db string   default database for commands that need one
+```
+
+```sh
+lumbung login --url http://127.0.0.1:4870 --db app < token.txt
+lumbung login --url https://db.example.com --token lmb_... --profile prod
+```
+
+## lumbung query
+
+Run one SQL statement.
+
+Runs one statement with bound parameters in its own transaction. Each --arg binds the next ? placeholder; it is read as JSON (42, 1.5, true, null, "text") when it parses, otherwise as text.
+
+```text
+lumbung query SQL [flags]
+```
+
+```text
+      --arg stringArray          a parameter value; repeat for each ?
+      --branch string            branch name or id (default: the database's default branch)
+      --db string                database name or id (default: the profile's)
+      --read-only[=true|false]   run on a read-only connection
+```
+
+```sh
+lumbung query "SELECT * FROM users WHERE id = ?" --db app --arg 1
+lumbung query "INSERT INTO users (name) VALUES (?)" --db app --branch dev --arg Ana
+```
+
+## lumbung shell
+
+An interactive SQL prompt.
+
+Reads SQL until a statement ends with a semicolon, runs it, and prints the result. Ctrl-C cancels a running statement or clears the line; Ctrl-D or .quit leaves. Commands: .tables, .schema [TABLE], .branch NAME, .help, .quit.
+
+```text
+lumbung shell [flags]
+```
+
+```text
+      --branch string   branch name or id (default: the database's default branch)
+      --db string       database name or id (default: the profile's)
+```
+
 ## lumbung branch
 
 List, create, delete, reset, promote and diff branches.
@@ -119,7 +175,7 @@ List, create, change and delete buckets.
 
 ### lumbung bucket create
 
-Create a bucket (needs an instance admin token).
+Create a bucket (needs an admin token for the whole workspace).
 
 ```text
 lumbung bucket create NAME
@@ -241,7 +297,7 @@ List databases in the trash.
 lumbung db trash
 ```
 
-### lumbung export
+## lumbung export
 
 Download a branch as a SQLite file or SQL dump.
 
@@ -261,7 +317,7 @@ lumbung export --db app -o app.db
 lumbung export --db app --format sql > dump.sql
 ```
 
-### lumbung import
+## lumbung import
 
 Import a SQLite file or SQL dump into a branch.
 
@@ -281,25 +337,6 @@ lumbung import FILE [flags]
 ```sh
 lumbung import app.db --db app
 lumbung import dump.sql --db app --branch staging --mode replace
-```
-
-### lumbung login
-
-Save the engine URL and a token as a profile.
-
-Saves the engine URL and a token (and optionally a default database and, for an instance token, the workspace to act in) to the config file, mode 600, as the profile named by --profile (default "default"), and makes it current. The token is read from --token, LUMBUNG_TOKEN, or one line on standard input.
-
-```text
-lumbung login [flags]
-```
-
-```text
-      --db string   default database for commands that need one
-```
-
-```sh
-lumbung login --url http://127.0.0.1:4870 --db app < token.txt
-lumbung login --url https://db.example.com --token lmb_... --profile prod
 ```
 
 ## lumbung migrate
@@ -439,43 +476,6 @@ Delete an object.
 lumbung object rm BUCKET/KEY
 ```
 
-### lumbung query
-
-Run one SQL statement.
-
-Runs one statement with bound parameters in its own transaction. Each --arg binds the next ? placeholder; it is read as JSON (42, 1.5, true, null, "text") when it parses, otherwise as text.
-
-```text
-lumbung query SQL [flags]
-```
-
-```text
-      --arg stringArray          a parameter value; repeat for each ?
-      --branch string            branch name or id (default: the database's default branch)
-      --db string                database name or id (default: the profile's)
-      --read-only[=true|false]   run on a read-only connection
-```
-
-```sh
-lumbung query "SELECT * FROM users WHERE id = ?" --db app --arg 1
-lumbung query "INSERT INTO users (name) VALUES (?)" --db app --branch dev --arg Ana
-```
-
-### lumbung shell
-
-An interactive SQL prompt.
-
-Reads SQL until a statement ends with a semicolon, runs it, and prints the result. Ctrl-C cancels a running statement or clears the line; Ctrl-D or .quit leaves. Commands: .tables, .schema [TABLE], .branch NAME, .help, .quit.
-
-```text
-lumbung shell [flags]
-```
-
-```text
-      --branch string   branch name or id (default: the database's default branch)
-      --db string       database name or id (default: the profile's)
-```
-
 ## lumbung snapshot
 
 List, take and restore snapshots.
@@ -582,7 +582,7 @@ lumbung token revoke TOKEN_ID [flags]
       --instance[=true|false]   revoke an instance token
 ```
 
-### lumbung version
+## lumbung version
 
 Print the CLI version.
 

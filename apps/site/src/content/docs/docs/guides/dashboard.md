@@ -1,13 +1,16 @@
 ---
 title: Use the dashboard
-description: Set up the owner, work in workspaces, invite people into the ones they need, and sign in with a password or a passkey.
+description: Set up the owner, browse a database's data, branches and snapshots, manage buckets, and invite people into the workspaces they need.
 ---
 
-The dashboard runs next to the engine and talks to it through the same REST API you use. With the repository's `compose.yaml` it answers at `http://localhost:4871/app`.
+The dashboard runs next to the engine and talks to it through the same REST API you use. With the repository's `compose.yaml` it answers at `http://localhost:4871/app`. Without Docker, see [Install](/docs/install/#the-dashboard-without-docker).
 
 ## Set up the owner
 
 The first visit opens the setup page. It asks for the engine's service token, which proves you can reach the server, so nobody who finds a fresh dashboard first can claim it:
+
+![The setup page, asking for the service token, a name, an email and a password](../../../../assets/docs/screenshots/setup-light.png)
+![The setup page, asking for the service token, a name, an email and a password](../../../../assets/docs/screenshots/setup-dark.png)
 
 <!-- docs-test: skip needs Docker Compose -->
 ```sh
@@ -16,9 +19,68 @@ docker compose exec engine lumbungd service-token
 
 Paste it, then pick your name, email and a password of at least 10 characters. You're signed in as the owner. Setup closes once one user exists.
 
+## Find your way around
+
+The sidebar has the workspace's name at the top, then **Overview**, **Databases** and **Buckets**. An admin of the workspace also sees **Workspace** (Tokens, Audit log, Trash, Settings), and an owner sees **Instance** (Members, Settings). Your account and sign-out are in the menu at the bottom.
+
+![The workspace home page, with the sidebar on the left and the database list](../../../../assets/docs/screenshots/overview-light.png)
+![The workspace home page, with the sidebar on the left and the database list](../../../../assets/docs/screenshots/overview-dark.png)
+
+A workspace's **Overview** lists its databases with their size, and their requests and errors over the last 1, 6, 24 or 48 hours. Requests and errors count each database's default branch. Admins also see recent activity from the audit log.
+
+Press <kbd>⌘K</kbd> (<kbd>Ctrl+K</kbd> on Windows and Linux) to jump to a database, another workspace or a page, or to switch the theme.
+
+## Databases
+
+Open a database from the list. The branch picker in its header chooses which branch the tabs below show; it starts on the default branch.
+
+| Tab | What it's for |
+|---|---|
+| Overview | The branch map, the branch's size, table count, requests and last snapshot, a requests chart over the last 1, 6, 24 or 48 hours, a few connection snippets, and a **New branch** button |
+| Data | Browse tables and views a page at a time, filter rows by column, and (with write access) insert, edit and delete rows |
+| SQL | Run statements and see the result grid, or the query plan of one statement. **History** reopens the last 50 statements run on this database, kept in your browser. Someone with the read-only role runs on a read-only connection |
+| Schema | Every table and view with its columns, types, defaults and primary key, and its indexes and triggers |
+| Branches | Every branch with its parent, size and expiry. Create a branch (copy from, delete after a number of days), and for the branch picked: protect it, rename it, change its expiry, make it the default, reset it, delete it, and compare its schema with another branch. See [Branches](/docs/concepts/branches/) |
+| Snapshots | Take a snapshot, restore one as a new branch, delete one, and set the branch's snapshot schedule (every so many minutes, keep last, keep days). See [Snapshots](/docs/concepts/snapshots/) |
+| Connect | The values and code a client needs, described under [Connect](#connect) |
+| Settings | Rename the database, import a SQLite file or a SQL dump (into an empty branch only, or replacing its data), export the branch, move the database to another workspace (owners) and delete it to the trash (admins) |
+
+![The Data tab of the app database, showing the rows of the users table](../../../../assets/docs/screenshots/data-light.png)
+![The Data tab of the app database, showing the rows of the users table](../../../../assets/docs/screenshots/data-dark.png)
+
+![The SQL tab, with a SELECT on users and its result](../../../../assets/docs/screenshots/sql-light.png)
+![The SQL tab, with a SELECT on users and its result](../../../../assets/docs/screenshots/sql-dark.png)
+
+![The Branches tab: main, try-name-index, pr-128 with an expiry, and before-cleanup](../../../../assets/docs/screenshots/branches-light.png)
+![The Branches tab: main, try-name-index, pr-128 with an expiry, and before-cleanup](../../../../assets/docs/screenshots/branches-dark.png)
+
+## Buckets
+
+Buckets are in the sidebar under **Buckets**. A bucket page lists its objects:
+
+- Folders are rolled up at `/`. Click a folder to go in, and the breadcrumb to go back.
+- Upload sends files into the folder you're in, streamed through the dashboard to the engine without being held in memory.
+- Files over 16 MiB go up as a multipart upload, one 16 MiB part per request, so a large file never meets a request timeout and a failed upload is aborted with its parts.
+- The [object limits](/docs/concepts/limits/#object-storage) apply.
+- Downloads always save as files: the dashboard never shows an object's content in the page.
+
+![A bucket's objects, with folders and the upload button](../../../../assets/docs/screenshots/bucket-light.png)
+![A bucket's objects, with folders and the upload button](../../../../assets/docs/screenshots/bucket-dark.png)
+
+An admin's bucket settings turn public read on or off, set the CORS origins for browser uploads, and delete the bucket once it is empty.
+
+## Connect
+
+Each database and each bucket has a **Connect** tab. It lists the values a client needs, each with a copy button, and has ready-to-paste code for that database or bucket.
+
+- A database's tab shows the engine URL, the libSQL URL of the branch picked in the header, the MCP URL, and code for the SDK, `@libsql/client`, Drizzle, the CLI, curl and MCP.
+- A bucket's tab shows the engine URL, the S3 endpoint, the region and the bucket, a link to create an access key (for admins), and code for the SDK, the AWS SDK, boto3, rclone, the CLI and curl.
+
+The code reads the token from `LUMBUNG_TOKEN` (and S3 keys from `LUMBUNG_ACCESS_KEY_ID` and `LUMBUNG_SECRET_ACCESS_KEY`), so no secret ever appears on the page. The URLs come from `LUMBUNG_PUBLIC_ENGINE_URL`, described in [Dashboard configuration](/docs/reference/dashboard-configuration/).
+
 ## Workspaces
 
-Everything in the dashboard happens inside a [workspace](/docs/concepts/workspaces/). Its name is at the top of the sidebar and in the address, `/app/w/<workspace>/...`, so a link opens the same workspace for whoever you send it to, and two tabs can show two workspaces. Addresses from before workspaces still work: they open the same page in the default workspace.
+Everything in the dashboard happens inside a [workspace](/docs/concepts/workspaces/). Its name is at the top of the sidebar and in the address, `/app/w/<workspace>/...`, so a link opens the same workspace for whoever you send it to, and two tabs can show two workspaces.
 
 Click the name to switch. An owner also finds **New workspace** there. Under **Workspace** in the sidebar, an admin of the workspace has its tokens, its audit log, its trash and its settings:
 
@@ -55,32 +117,9 @@ A token is a way in that doesn't need the dashboard, so it doesn't outlive what 
 
 Deleting a workspace keeps people's roles in it, so a restore gives them back. Until then **Members** shows such a role marked as deleted.
 
-Upgrading from before workspaces: members and read-only people keep that role, in the default workspace. Two things a member could do now take an admin of the workspace: creating, renaming and deleting databases, and reading the audit log. Make someone an admin of the workspace under **Members** if they need those.
-
-## Buckets
-
-Buckets are in the sidebar under Buckets. A bucket page lists its objects with folders rolled up at `/`; click a folder to go in, and the breadcrumb to go back. Upload sends files into the folder you're in, streamed through the dashboard to the engine without being held in memory. Files over 16 MiB go up as a multipart upload, one 16 MiB part per request, so a large file never meets a request timeout and a failed upload is aborted with its parts. The [object limits](/docs/concepts/limits/#object-storage) apply. Downloads always save as files: the dashboard never shows an object's content in the page.
-
-An admin's bucket settings turn public read on or off, set the CORS origins for browser uploads, and delete the bucket once it is empty.
-
-## Connect
-
-Each database and each bucket has a **Connect** tab. It lists the values a client needs, each with a copy button, and has ready-to-paste code for that database or bucket.
-
-- A database's tab shows the engine URL, the libSQL URL of the branch picked in the header, the MCP URL, and code for the SDK, `@libsql/client`, Drizzle, the CLI, curl and MCP.
-- A bucket's tab shows the engine URL, the S3 endpoint, the region and the bucket, a link to create an access key (for admins), and code for the SDK, the AWS SDK, boto3, rclone, the CLI and curl.
-
-The code reads the token from `LUMBUNG_TOKEN` (and S3 keys from `LUMBUNG_ACCESS_KEY_ID` and `LUMBUNG_SECRET_ACCESS_KEY`), so no secret ever appears on the page. The URLs come from `LUMBUNG_PUBLIC_ENGINE_URL`, described in [Dashboard configuration](/docs/reference/dashboard-configuration/).
-
 ## Passkeys
 
 Under **Account** (in the menu at the bottom of the sidebar), add a passkey, then use **Sign in with a passkey** next time. Passkeys are bound to the dashboard's address, `LUMBUNG_DASHBOARD_URL`, so set that to the address people really open before anyone adds one. They don't work on the extra addresses in `LUMBUNG_DASHBOARD_EXTRA_ORIGINS`: there the login page and **Account** say where passkeys work, and you sign in with your password.
-
-## Overview and search
-
-A workspace's home page lists its databases with their size, and their requests and errors over the last 1, 6, 24 or 48 hours. Requests and errors count each database's default branch. Admins also see recent activity from the audit log.
-
-Press <kbd>⌘K</kbd> (<kbd>Ctrl+K</kbd> on Windows and Linux) to jump to a database, another workspace or a page, or to switch the theme.
 
 ## Who did what
 

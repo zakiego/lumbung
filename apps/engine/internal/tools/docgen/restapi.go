@@ -59,7 +59,7 @@ func restAPI(specPath string) ([]byte, error) {
 			byTag[tag] = append(byTag[tag], opInfo{strings.ToUpper(method), path, op})
 		}
 	}
-	order := map[string]int{"Databases": 1, "Branches": 2, "Query": 3, "Snapshots": 4, "Import and download": 5, "Buckets": 6, "Objects": 7, "Tokens": 8, "Audit": 9}
+	order := map[string]int{"Databases": 1, "Branches": 2, "Query": 3, "Snapshots": 4, "Import and download": 5, "Buckets": 6, "Objects": 7, "Tokens": 8, "Audit": 9, "Workspaces": 10, "Instance": 11}
 	// Tags not in the list go last, by name, so the page is the same on every run.
 	rank := func(t string) int {
 		if n, ok := order[t]; ok {
@@ -85,6 +85,8 @@ sidebar:
 `)
 	b.WriteString(banner)
 	b.WriteString("Every endpoint is under `/v1` and needs `Authorization: Bearer <token>`. `{db}` and `{branch}` take a name or an id. The machine-readable document is served at `/v1/openapi.json` and committed as `apps/engine/openapi.json`.\n\n")
+	b.WriteString("A request acts in the token's workspace; an instance token names one by putting `/v1/workspaces/{workspace}` in front of any path below.\n\n")
+	b.WriteString("```sh\ncurl -s http://127.0.0.1:4870/v1/databases/app/query \\\n  -H \"Authorization: Bearer $LUMBUNG_TOKEN\" -H \"Content-Type: application/json\" \\\n  -d '{\"sql\": \"SELECT 1\"}'\n```\n\n")
 	b.WriteString("- Errors are `application/problem+json` with a stable `code`; see [Error codes](/docs/reference/error-codes/).\n")
 	b.WriteString("- Values in rows and parameters use the typed encoding in [Value encoding](/docs/reference/value-encoding/).\n")
 	b.WriteString("- Lists take `limit` (1 to 200, default 50) and `cursor`, and return `data` and `next_cursor` (empty on the last page).\n")

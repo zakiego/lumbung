@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -29,7 +30,11 @@ sidebar:
 	b.WriteString("Every command takes these flags:\n\n```text\n" + strings.TrimRight(root.PersistentFlags().FlagUsages(), "\n") + "\n```\n\n")
 	var walk func(c *cobra.Command)
 	walk = func(c *cobra.Command) {
-		for _, sub := range c.Commands() {
+		subs := c.Commands()
+		if c == root {
+			subs = firstCommands(subs)
+		}
+		for _, sub := range subs {
 			if sub.Hidden || sub.Name() == "help" || sub.Name() == "completion" {
 				continue
 			}
@@ -38,7 +43,13 @@ sidebar:
 				walk(sub)
 				continue
 			}
-			fmt.Fprintf(&b, "### %s\n\n%s.\n\n", sub.CommandPath(), sub.Short)
+			// A command right under the root gets its own section, so it doesn't
+			// read as part of the group above it.
+			heading := "###"
+			if c == root {
+				heading = "##"
+			}
+			fmt.Fprintf(&b, "%s %s\n\n%s.\n\n", heading, sub.CommandPath(), sub.Short)
 			if sub.Long != "" {
 				b.WriteString(sub.Long + "\n\n")
 			}
@@ -53,6 +64,26 @@ sidebar:
 	}
 	walk(root)
 	return b.Bytes()
+}
+
+// firstCommands puts the commands a newcomer runs first at the top, and keeps
+// the rest in the order cobra gives them.
+func firstCommands(cmds []*cobra.Command) []*cobra.Command {
+	first := []string{"login", "query", "shell"}
+	out := make([]*cobra.Command, 0, len(cmds))
+	for _, name := range first {
+		for _, c := range cmds {
+			if c.Name() == name {
+				out = append(out, c)
+			}
+		}
+	}
+	for _, c := range cmds {
+		if !slices.Contains(first, c.Name()) {
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 func dedent(s string) string {

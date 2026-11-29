@@ -50,8 +50,10 @@ services:
 docker compose exec engine lumbungd service-token     # the admin token
 docker compose exec engine lumbung --help             # the CLI, inside the container
 docker compose logs -f engine                         # JSON logs
-docker compose exec engine lumbungd backup --to /data/backups --keep 7
+docker compose exec engine lumbungd backup --to /backups --keep 14   # needs the mount in Backups
 ```
+
+The last line writes to a host folder you mount first; see [Backups](/docs/self-hosting/backups/).
 
 The engine stops gracefully on `docker compose stop`: it finishes requests in flight for up to 30 seconds and flushes its stats. `stop_grace_period` is 40 seconds to cover that.
 

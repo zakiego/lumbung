@@ -5,6 +5,8 @@ sidebar:
   order: 5
 ---
 
+What to watch on a running instance: health, per-branch stats, the audit log, the engine's logs and free disk.
+
 ## Health
 
 `GET /health` needs no token. It answers 200 only when the engine can serve, and 503 otherwise, for example when `meta.db` is newer than the binary.
@@ -28,13 +30,13 @@ The answer has totals, p50, p95 and p99 durations, a series per minute (per 15 m
 
 ## Audit log
 
-Every management action (creating, renaming, deleting databases, branches, snapshots and tokens) is recorded with the token, the dashboard user when there is one, the result and the error code. Instance admins can read it:
+Every management action (creating, renaming and deleting databases, branches, snapshots, buckets, tokens and workspaces) is recorded with the token, the dashboard user when there is one, the result and the error code. A workspace's admins read its log:
 
 ```sh
 curl -s "http://127.0.0.1:4870/v1/audit?limit=20" -H "Authorization: Bearer $LUMBUNG_TOKEN"
 ```
 
-The newest `LUMBUNG_AUDIT_MAX_ROWS` (100,000) entries are kept.
+An instance admin reads every workspace's entries, and the actions that belong to no workspace, at `/v1/instance/audit`. The newest `LUMBUNG_AUDIT_MAX_ROWS` (100,000) entries are kept for each workspace, and for the instance's own actions.
 
 ## Logs
 

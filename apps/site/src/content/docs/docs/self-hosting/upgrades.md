@@ -16,10 +16,13 @@ sidebar:
    docker compose exec -T engine lumbungd backup --to /data/backups --meta-only
    ```
 
-2. Pull the new version and rebuild:
+   This copy is for rolling back, not for surviving a lost disk, so it can sit in the data volume. If you mounted a backups folder (see [Backups](/docs/self-hosting/backups/)), use `/backups` in both commands.
+
+2. Note the commit you're on, to come back to it. Then pull the new version and rebuild:
 
    <!-- docs-test: skip builds an image -->
    ```sh
+   git rev-parse --short HEAD
    git pull
    docker compose up -d --build
    ```
@@ -30,7 +33,7 @@ sidebar:
    curl -s http://127.0.0.1:4870/health
    ```
 
-   `/health` reports the version and how many `meta.db` migrations are applied.
+   `/health` reports the version and how many `meta.db` migrations are applied. The version is `dev` unless you build with `LUMBUNG_VERSION` set, for example `LUMBUNG_VERSION=$(git describe --always) docker compose up -d --build`.
 
 Branch files are plain SQLite and don't change between versions.
 
@@ -40,7 +43,7 @@ The version that brings [workspaces](/docs/concepts/workspaces/) migrates `meta.
 
 - Every database, bucket and token lands in a workspace called `default`. Database, bucket and grants tokens keep reaching what they reached. Instance tokens stay instance tokens.
 - URLs don't change. A request with no workspace in its URL acts in the token's workspace, or in `default` for an instance token and for an anonymous request, so public links keep working.
-- In the dashboard, members and read-only people keep that role, in `default`. Its own database gets three more tables and one more column, and nothing the older dashboard reads is changed.
+- In the dashboard, members and read-only people keep that role, in `default`. Its own database gets three more tables and one more column, and nothing the older dashboard reads is changed. Two things a member could do now take an admin of the workspace: creating, renaming and deleting databases, and reading the audit log. Make someone an admin under **Members** if they need those. Dashboard addresses from before workspaces still open the same page in the default workspace.
 - Tokens made without a database or a bucket before the upgrade are instance tokens. They reach every workspace, the ones you make later included. Revoke the ones that shouldn't.
 
 The [changelog](/docs/changelog/) lists what behaves differently afterwards. Two things are worth checking in your own scripts: `POST /v1/tokens` without a target now makes a workspace token (instance tokens are made at `POST /v1/instance/tokens`), and `GET /v1/audit` is one workspace's log.
@@ -80,7 +83,7 @@ If a new version migrated `meta.db`, an older binary refuses to serve it: `/heal
 
    <!-- docs-test: skip builds an image -->
    ```sh
-   git checkout v0.1.0
+   git checkout <the commit you noted>
    docker compose build engine dashboard
    ```
 
