@@ -93,4 +93,4 @@ Lumbung uses [semantic versioning](https://semver.org). Each release is a git ta
 
 ### Site
 
-- Changed: the landing page uses the shared header and footer, with a credit line.
+- Changed: The landing page uses the shared header and footer, with a credit line.
