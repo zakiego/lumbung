@@ -3,10 +3,18 @@ title: Back up and restore
 description: Snapshots for undo inside Lumbung, and lumbungd backup for copies outside it.
 ---
 
-There are two tools, for two jobs:
+There are two tools, for two jobs.
 
-- **Snapshots** live inside Lumbung, next to your data. They are for undo: take one before a risky change, restore it as a new branch if the change goes wrong.
-- **Backups** with `lumbungd backup` are copies of the data folder you keep somewhere else, for when the disk or the machine fails.
+Snapshots live inside Lumbung, next to your data. They are for undo: take one before a risky change, and restore it as a new branch if the change goes wrong.
+
+Backups made with `lumbungd backup` are copies of the data folder you keep somewhere else, for when the disk or the machine fails.
+
+| What you lost | Where it is | Command |
+|---|---|---|
+| A bad change | A snapshot | `lumbung snapshot restore` |
+| A deleted database | The trash | `lumbung db restore` |
+| A deleted workspace | The trash | `lumbung workspace restore` |
+| The disk or the machine | A backup | `lumbungd restore` |
 
 ## Snapshots
 
@@ -25,9 +33,13 @@ lumbung query "SELECT count(*) FROM users" --db app --branch before-cleanup
 lumbung branch promote before-cleanup --db app
 ```
 
+The default branch is now `before-cleanup`. `main` is still there as an ordinary, protected branch with the rows as they were after the delete. A request that names no branch reads the new default. A client that names `main`, such as a libSQL URL, keeps reading `main` until you point it at the new branch, or rename the branches in the dashboard.
+
 Restoring never overwrites a branch. Set a schedule to take snapshots automatically; see [Snapshots](/docs/concepts/snapshots/#schedules).
 
 ## Backups
+
+A backup holds branches and objects, not snapshots.
 
 `lumbungd backup` copies `meta.db`, each database's default branch and every object in your [buckets](/docs/concepts/buckets/) into a new timestamped folder, while the engine keeps running. Each SQLite file is copied with SQLite's online backup, so every copy holds whole transactions, and a `manifest.json` lists every file with its SHA-256.
 
@@ -50,4 +62,4 @@ lumbungd restore --from ./backups --to ./restored-data
 
 `--from` takes one backup, or a folder of them, in which case the newest full backup is used. Every file is checked against the manifest first. Branches that weren't in the backup, snapshots, databases in the trash, objects whose file isn't in the backup (all of them, after `--skip-objects`) and multipart uploads in progress are dropped from the restored `meta.db`, so nothing points at a missing file. Bucket sizes and counts are recounted. A generated service token comes back with it; one set through `LUMBUNG_SERVICE_TOKEN` comes from the environment as before.
 
-Test a restore before you need one: restore into a scratch folder, start a second engine on it with another `LUMBUNG_ADDR`, and query it. [Backups](/docs/self-hosting/backups/) covers running this under Docker.
+Test a restore before you need one: restore into a scratch folder, start a second engine on it with another `LUMBUNG_ADDR`, and query it. [Backups](/docs/self-hosting/backups/) covers running this under Docker, and [Restore on a new machine](/docs/self-hosting/backups/#restore-on-a-new-machine) covers getting a backup into the Docker volumes.

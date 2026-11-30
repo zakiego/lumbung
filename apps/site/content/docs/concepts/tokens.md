@@ -9,6 +9,8 @@ Every request carries a token:
 curl -H "Authorization: Bearer $LUMBUNG_TOKEN" http://127.0.0.1:4870/v1/databases
 ```
 
+`LUMBUNG_TOKEN` here is the service token you exported in the [Quickstart](/docs/quickstart/#2-install-the-cli-and-log-in).
+
 A token looks like `lmb_<id>_<secret>`. Lumbung stores only a SHA-256 hash of it and shows the full token once, when it is created. The id part is public: it names the token in lists and the audit log.
 
 ## Which token do I need?
@@ -21,24 +23,32 @@ A token looks like `lmb_<id>_<secret>`. Lumbung stores only a SHA-256 hash of it
 | An app or agent that makes its own databases | A workspace token with `admin` | See [Workspaces](/docs/concepts/workspaces/) |
 | Running the instance | An instance token, or the service token | See [Instance tokens](#instance-tokens) |
 
-The full token is printed once, as the last line. Keep it somewhere safe; Lumbung stores only a hash.
+The command prints the full token once, alone on standard output, so `TOKEN=$(lumbung token create ...)` captures it. With `--access-key`, two more lines follow it: the access key id and the secret access key. Add `--json` to get all three by name. Keep them somewhere safe: Lumbung stores only a hash of the token.
 
 ![The Tokens page, listing three tokens with what each reaches and its access](/docs/screenshots/tokens-light.png)
 ![The Tokens page, listing three tokens with what each reaches and its access](/docs/screenshots/tokens-dark.png)
 
+```sh
+TOKEN=$(lumbung token create --name report --db app --access read)
+LUMBUNG_TOKEN=$TOKEN lumbung query "SELECT count(*) FROM users" --db app
+lumbung token list
+```
+
+The new token is set for one command, so your shell keeps its own login. `lumbung token list` shows each token's id, what it reaches and when it was last used. Revoke one with `lumbung token revoke <id> --yes`.
+
 ## Scope and access
 
-A token has a **scope** and an **access** level: `read`, `write` or `admin`. The scope is a whole [workspace](/docs/concepts/workspaces/), one database (optionally one branch of it), one bucket, or [several grants](#tokens-with-several-grants), each a database or a bucket with its own level. Every one of these belongs to one workspace and reaches nothing outside it. An [instance token](#instance-tokens) belongs to no workspace and is for running the instance.
+A token has a **scope** and an **access** level: `read`, `write` or `admin`. The scope is a whole [workspace](/docs/concepts/workspaces/), one database (optionally one branch of it), one bucket, or [several grants](#tokens-with-several-grants), each a database or a bucket with its own level. Every one of these belongs to one workspace and reaches nothing outside it. An [instance token](#instance-tokens) belongs to no workspace and is for running the instance. An instance admin is whoever holds an instance token with `admin`: the service token, or an owner in the dashboard.
 
 | Can it... | read | write | admin |
 |---|---|---|---|
 | Run SELECT, read schema, diff, stats, snapshots, download | yes | yes | yes |
-| Run writes (on the branch's writer connection) | no | yes | yes |
+| Run writes | no | yes | yes |
 | Create snapshots, import into an empty branch. With write on the whole database: create and reset branches, restore a snapshot into a new branch | no | yes | yes |
 | Delete, rename, protect or promote branches, set snapshot schedules, delete snapshots, import with `mode=replace` (deleting snapshots and promoting need admin on the whole database) | no | no | yes |
 | Create and revoke tokens within its own scope | no | no | yes |
 
-On top of that, only an admin of the **whole workspace** (a workspace token with admin access, or an instance admin) can create, rename, delete and restore databases, list the trash and read the audit log.
+On top of that, only an admin of the whole workspace (a workspace token with admin access, or an instance admin) can create, rename, delete and restore databases, list the trash and read the audit log.
 
 A read token runs every statement on a read-only connection, so SQLite itself refuses writes. A write token can ask for the same with `"read_only": true` in a query.
 
@@ -54,9 +64,9 @@ With admin access it also creates and deletes databases and buckets and manages 
 
 ### Database and branch tokens
 
-A database token only sees its database: other databases answer `database_not_found`, as if they didn't exist. In a list of databases, a token limited to some branches sees counts, sizes and the default branch only for the branches it reaches. A token limited to one branch can query, download, snapshot and read the schema of that branch only. Every other branch, and any branch name that doesn't exist, answers `forbidden`, so it can't probe for names. It can't list branches, read the database's details, create a branch, restore or delete a snapshot, promote, reset its branch (a reset copies the parent's data in), or reach the default branch through `/v1/databases/{db}/query` unless that branch is the default.
+A database token only sees its database: other databases answer `database_not_found`, as if they didn't exist. In a list of databases, a branch token sees counts, sizes and the default branch only for the branches it reaches. A branch token can query, download, snapshot and read the schema of that branch only. Every other branch, and any branch name that doesn't exist, answers `forbidden`, so it can't probe for names. It can't list branches, read the database's details, create a branch, restore or delete a snapshot, promote, reset its branch (a reset copies the parent's data in), or reach the default branch through `/v1/databases/{db}/query` unless that branch is the default.
 
-When a branch is deleted, tokens limited to it are revoked. When a database is purged from the trash, its tokens are removed.
+When a branch is deleted, tokens limited to it are revoked. When a database is removed for good after the trash retention, its tokens are removed.
 
 ### Bucket tokens
 
@@ -98,20 +108,22 @@ The rules are the ones above, grant by grant:
 - Each grant keeps its own level. Write on a database gives nothing on a bucket the token only reads.
 - Everything outside the grants answers `database_not_found` or `bucket_not_found`, as if it didn't exist.
 - A grant limited to a branch reaches only that branch, next to grants for other databases.
-- Creating and revoking tokens needs admin on **every** grant the other token has. Admin on one database isn't enough to manage a token that also reaches a bucket.
-- When a branch or bucket that a grant names is deleted, the whole token is revoked, and when a database is purged from the trash the token is removed. Whoever may delete the branch or bucket ends those tokens with it, including ones they couldn't list or revoke.
+- Creating and revoking tokens needs admin on every grant the other token has. Admin on one database isn't enough to manage a token that also reaches a bucket.
+- When a branch or bucket that a grant names is deleted, the whole token is revoked, and when a database is removed for good after the trash retention the token is removed. Whoever may delete the branch or bucket ends those tokens with it, including ones they couldn't list or revoke.
 - While a database sits in the trash its grant answers `database_not_found`, the token's other grants keep working, and restoring the database brings the grant back.
 
 A token holds up to 20 grants, and no two for the same database, branch or bucket. A grant for a whole database already reaches its branches, so it can't sit next to a grant for one of them: grant the branches one by one instead. One grant is stored as a plain database or bucket token. In a token listing, `grants` names what each token reaches; for a token with several, `scope` is `grants` and `access` is the highest level among them.
 
 ## Access keys
 
-S3 clients don't send a token; they sign each request with an access key id and a secret. Ask for an access key when you create a token (or tick S3 access key in the dashboard), and both come back once, next to the token:
+S3 clients don't send a token; they sign each request with an access key id and a secret. Ask for an access key when you create a token (or tick **S3 access key** in the dashboard), and both come back once, next to the token:
 
 ```sh
 lumbung bucket create photos
 lumbung token create --name uploads --bucket photos --access write --access-key
 ```
+
+If you already made `photos` on another page, the first line answers `name_taken`. Go on with the next one.
 
 The access key id is `LMB` followed by the token's id in capitals. The key has the token's scope (or its bucket grants), access, expiry and rate limit, and revoking the token ends the key and every presigned URL it signed. Lumbung needs the secret to check signatures, so unlike tokens it is stored, encrypted with a key kept in `secrets/access-key-encryption-key` in the data folder. A copy of `meta.db` alone doesn't reveal any secret.
 
@@ -129,18 +141,18 @@ Creating a token takes no `Idempotency-Key`: replaying the response would mean s
 
 An instance token belongs to no workspace. With admin access it makes workspaces and sets their limits, makes other instance tokens and reads the audit log of the whole instance. It can also work inside any workspace at its level: on the usual URLs it acts in the default workspace, and with `/v1/workspaces/<workspace>` in front, in that one.
 
-Instance tokens are made, listed and revoked at `/v1/instance/tokens`, by an instance admin:
+An instance admin makes them with `--instance`:
 
 ```sh
-curl -s -X POST http://127.0.0.1:4870/v1/instance/tokens \
-  -H "Authorization: Bearer $LUMBUNG_TOKEN" -H "Content-Type: application/json" \
-  -d '{"name": "operator", "access": "admin", "expires_in_days": 30}' | jq -r .scope
+lumbung token create --name operator --access admin --expires-in-days 30 --instance
 ```
+
+List them with `lumbung token list --instance` and end one with `lumbung token revoke <id> --instance --yes`. Over REST they live at `/v1/instance/tokens`.
 
 Keep them for people and scripts that run the instance. An app or an agent gets a workspace token.
 
 ## The service token
 
-On first start lumbungd creates one instance admin token for the dashboard and writes it to `secrets/service-token` in the data folder, readable only by its owner. Set `LUMBUNG_SERVICE_TOKEN` to use your own instead. The service token can't be revoked through the API; replace it by changing the variable or the file and restarting.
+On first start lumbungd creates one instance admin token for the dashboard and writes it to `secrets/service-token` in the data folder, readable only by its owner. Set `LUMBUNG_SERVICE_TOKEN` to use your own instead. The service token can't be revoked through the API. To replace it, see [Rotate the service token](/docs/self-hosting/hardening/#rotate-the-service-token).
 
 The dashboard sends `X-Lumbung-Actor` with the signed-in user, so the [audit log](/docs/reference/rest-api/#read-the-workspaces-audit-log) records who acted. For a user who isn't an owner it also sends `X-Lumbung-Actor-Access` with `read`, `write` or `admin`. The engine then treats the request as a workspace token at that level in the workspace the URL names, so a user's role is enforced by the engine and not only by the dashboard. The header can only lower what a request may do, and it needs a URL that names the workspace. Both headers are ignored on every other token.

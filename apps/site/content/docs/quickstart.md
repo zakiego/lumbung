@@ -5,7 +5,7 @@ description: From nothing to a first query in five minutes, with Docker Compose 
 
 <!-- docs-test: fresh -->
 
-You'll start Lumbung, create a SQLite database, query it and try a branch. You need Docker with Compose, and Go to build the CLI. No Docker? [Install](/docs/install/#as-a-binary) gets to the same first query with two binaries.
+You'll start Lumbung, create a SQLite database, query it and try a branch. You need Docker with Compose, git and curl, and Go to build the CLI. No Docker? [Install](/docs/install/#as-a-binary) gets to the same first query with two binaries.
 
 ## 1. Start Lumbung
 
@@ -26,7 +26,7 @@ curl -s http://127.0.0.1:4870/health
 {"meta_version":6,"status":"ok","version":"dev"}
 ```
 
-The engine listens on `http://127.0.0.1:4870` and the dashboard on `http://localhost:4871/app`, only on this machine. On first start the engine creates a service token: an admin token for the whole server. You log in with it below.
+The engine listens on `http://127.0.0.1:4870` and the dashboard on `http://localhost:4871/app`, only on this machine. On first start the engine creates a service token: an admin token for the whole instance. You log in with it below.
 
 ## 2. Install the CLI and log in
 
@@ -107,7 +107,7 @@ seq  name                      unique  origin  partial
 
 ## 5. Open the dashboard
 
-Open `http://localhost:4871/app`. The first visit asks for the service token (`echo "$LUMBUNG_TOKEN"` prints it), then your name, email and a password. Open `app`: the **Data** tab shows the row you inserted, and **Branches** shows `main` and `try-name-index`.
+Open `http://localhost:4871/app`. The first visit asks for the service token (`echo "$LUMBUNG_TOKEN"` prints it), then your name, email and a password of at least 10 characters. Open `app`: the **Data** tab shows the row you inserted, and **Branches** shows `main` and `try-name-index`.
 
 ![The setup page a new dashboard opens with](/docs/screenshots/setup-light.png)
 ![The setup page a new dashboard opens with](/docs/screenshots/setup-dark.png)
@@ -118,16 +118,19 @@ Open the dashboard at `localhost`, not `127.0.0.1`. Sign-in is tied to the addre
 
 :::
 
-## 6. Clean up
+## 6. Delete the branch
 
 ```sh
 lumbung branch delete try-name-index --db app --yes
 ```
 
+`app` stays: the guides after this use it. To stop Lumbung, run `docker compose stop` in the repository folder. Your data is kept, and `docker compose up -d` starts it again.
+
 ## Next
 
 - [Use the dashboard](/docs/guides/dashboard/): set up the owner and look at `app` and its branches.
 - [Connect from Node](/docs/guides/node/) with the TypeScript SDK.
+- [Use the REST API](/docs/guides/rest/) with curl, from any language.
 - [Tokens and scopes](/docs/concepts/tokens/): make a token for each app instead of using the service token.
 - [Use from an AI agent](/docs/guides/ai-agents/): connect an agent over MCP.
 - [Docker Compose](/docs/self-hosting/docker-compose/) for running it for real.

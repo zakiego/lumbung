@@ -77,7 +77,7 @@ To name a workspace, put `/v1/workspaces/<workspace>` in front. The name or the 
 - An instance token uses these to work inside a workspace.
 - The CLI's `--workspace` flag (or `LUMBUNG_WORKSPACE`) and the SDK's `workspace` option add the prefix for you.
 - `lumbung login --workspace` saves it in the profile, where it goes with the saved token only: a command run with another `--token` doesn't inherit it.
-- Before a delete or a move, the CLI's prompt names the workspace it acts in.
+- Before a delete or a move, the CLI's prompt names the workspace when you named one with `--workspace`, `LUMBUNG_WORKSPACE` or the profile.
 - A public link to a bucket outside the default workspace uses the S3 one.
 - A workspace token may use them for its own workspace, where they mean the same as the short URL. For any other workspace it gets `workspace_not_found`, the answer a workspace that doesn't exist gets.
 
@@ -97,6 +97,9 @@ A new workspace gets the limits from the request, or from the `LUMBUNG_WORKSPACE
 ```sh
 LUMBUNG_TOKEN=$(cat agent.token) lumbung workspace show
 ```
+
+![Workspace settings: what the default workspace uses against its limits, and the fields to change them](/docs/screenshots/workspace-settings-light.png)
+![Workspace settings: what the default workspace uses against its limits, and the fields to change them](/docs/screenshots/workspace-settings-dark.png)
 
 ## Deleting and restoring
 
@@ -120,10 +123,11 @@ After the retention the workspace is removed for good: its databases, snapshots,
 
 ## Moving a database or a bucket
 
-An instance admin can move a database or a bucket into another workspace, for example to give something that started in the default workspace a workspace of its own:
+An instance admin can move a database or a bucket into another workspace, for example to give something that started in the default workspace a workspace of its own. Here a new database is made in the default workspace and moved:
 
 ```sh
-lumbung db move app --to agent --yes
+lumbung db create inbox
+lumbung db move inbox --to agent --yes
 ```
 
 The command acts where the database is now (here the default workspace; add `--workspace` for another). `lumbung bucket move` does the same for a bucket. Over REST they are `POST /v1/databases/<db>/move` and `POST /v1/buckets/<bucket>/move` with `{"workspace": "agent"}`.

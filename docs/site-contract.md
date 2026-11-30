@@ -22,7 +22,7 @@ The section order is the one in `docs/style/ui.md`. For Lumbung (`apps/site/app/
 
 - Lumbung is described on its own terms, with no comparison to a named hosted database product (`PLAN.md` section 2). `scripts/check-wording.sh` enforces it in CI.
 - Every code sample in the docs is extracted and run against a live engine in CI (`scripts/docs-test`). A sample that can't run is marked and explained.
-- API, CLI and configuration reference pages are generated from the code, never typed by hand.
+- The REST API, CLI, MCP tools, configuration, dashboard configuration and error code reference pages are generated from the code, never typed by hand.
 - A link checker and the wording check run in CI.
 - `llms.txt` and per-page Markdown are served for agents.
 - Each page answers one question, leads with the working example, and uses real values that work against the quickstart instance.
@@ -38,12 +38,16 @@ Follows `docs/style/ui.md`. Specific to Lumbung:
 
 ## Docs
 
-- Start: What is Lumbung, Quickstart, Install.
-- Concepts: Databases, Branches, Snapshots, Tokens and scopes, Limits, Security model.
-- Guides: Connect from Node, from Workers, from Next.js. Use with Drizzle. Run migrations. A branch per pull request. Back up and restore. Import an existing SQLite file. Use from an AI agent.
-- Reference: REST API (generated from OpenAPI), SDK, CLI (generated), MCP tools, Error codes, Configuration (every setting with default), Value encoding.
-- Self-hosting: Docker Compose, Reverse proxy and TLS, Backups, Upgrades, Monitoring, Hardening.
-- Troubleshooting, Changelog.
+The pages and their order are the `meta.json` files under `apps/site/content/docs`. The sections:
+
+- Start
+- Concepts
+- Guides, with Use the dashboard first, then the groups Connect, Schema and branches, Files and Agents
+- Reference
+- Self-hosting
+- Help
+
+Six reference pages are generated: REST API, CLI, MCP tools, Configuration, Dashboard configuration and Error codes.
 
 ## Motion
 

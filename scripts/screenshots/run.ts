@@ -11,9 +11,13 @@
 // Settings:
 //   SCREENSHOTS_SKIP_BUILD=1   reuse apps/dashboard/.output instead of building
 //   SCREENSHOT_SCALE=1         capture at device scale 1 (default 2)
+//   SHOTS=connect,bucket       retake only these shots (default all); the seed
+//                              and the owner setup still run
 //
-// Never in frame: the service token, a token or access key secret, an invite
-// link or a real hostname. The script only opens list pages.
+// Never in a saved frame: the service token, a token or access key secret, an
+// invite link or a real hostname. A secret may be on screen while a shot is set
+// up. The token-created shot swaps the real token for a made-up one and checks
+// the swap before the capture.
 import { spawn, spawnSync, type ChildProcess } from "node:child_process"
 import { randomBytes } from "node:crypto"
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs"
@@ -30,6 +34,7 @@ const SESSION = "lumbung-docs-shots"
 const SCALE = process.env.SCREENSHOT_SCALE ?? "2"
 const MAX_BYTES = 300 * 1024
 const THEMES = ["light", "dark"] as const
+const FAKE_TOKEN = "lmb_tokEXAMPLE0000000000_EXAMPLEEXAMPLEEXAMPLEEXAMPLE"
 
 // A 16x16 solid PNG per color, for the avatars in the photos bucket.
 const PNG = {
@@ -57,9 +62,20 @@ function cleanup(): Promise<void> {
 }
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
-    void cleanup().then(() => process.exit(130))
+    void cleanup().then(() => process.exit(signal === "SIGINT" ? 130 : 143))
   })
 }
+
+// The seed and the capture are back-to-back spawnSync calls, so a signal
+// handler only runs when the event loop gets a turn. Await this between steps.
+// Once cleanup has started it never resolves, so no step runs after the
+// browser is closed and process.exit ends the run.
+const tick = () =>
+  new Promise<void>((r) =>
+    setImmediate(() => {
+      if (!cleaning) r()
+    }),
+  )
 
 function log(line: string) {
   console.log(line)
@@ -128,6 +144,8 @@ function browser(...args: string[]): string {
 
 function shoot(url: string, file: string, theme: string, waitText: string, before?: () => void) {
   try {
+    // A step before a shot may change the viewport; every shot starts from the default.
+    browser("set", "viewport", "1280", "800", SCALE)
     browser("open", url)
     browser("storage", "local", "set", "lumbung.theme", theme)
     browser("reload")
@@ -142,7 +160,8 @@ function shoot(url: string, file: string, theme: string, waitText: string, befor
     try {
       browser("screenshot", debug)
       log(`failed at ${file}-${theme} on ${browser("eval", "location.href").trim()}, page in ${debug}`)
-      log(browser("snapshot").slice(0, 3000))
+      // The token dialog's snapshot can hold a real token, so it isn't printed.
+      if (file !== "token-created") log(browser("snapshot").slice(0, 3000))
     } catch {
       // The browser is gone too; the original error says why.
     }
@@ -152,11 +171,92 @@ function shoot(url: string, file: string, theme: string, waitText: string, befor
 }
 
 // ---------------------------------------------------------------------------
+// Shots
+
+// Every shot after the owner setup: name, path under the default workspace,
+// text to wait for, and an optional step before the capture.
+const shots: [string, string, string, (() => void)?][] = [
+  ["overview", "", "analytics"],
+  ["data", "/db/app/data?table=users", "ana@example.com"],
+  [
+    "sql",
+    "/db/app/sql",
+    "Run",
+    () => {
+      // The editor is the textarea in <main>: the branch picker in the header
+      // keeps a hidden one of its own. The page is server-rendered, so wait
+      // for React to own the editor (text typed earlier is wiped when the page
+      // hydrates), then check the text stuck before pressing Run.
+      const query = "SELECT id, email, name FROM users"
+      browser("wait", "--fn", "Object.keys(document.querySelector('main textarea') ?? {}).some((k) => k.startsWith('__reactProps'))")
+      browser("fill", "main textarea", query)
+      browser("wait", "--fn", `document.querySelector('main textarea')?.value === ${JSON.stringify(query)}`)
+      browser("find", "role", "button", "click", "--name", "Run", "--exact")
+      browser("wait", "--text", "hana@example.com")
+    },
+  ],
+  // Show the feature branch against main, so the diff reads "Added", as `lumbung branch diff` does.
+  ["branches", "/db/app/branches?branch=try-name-index&against=main", "pr-128"],
+  ["snapshots", "/db/app/snapshots", "before cleanup"],
+  ["bucket", "/buckets/photos", "avatars"],
+  ["tokens", "/tokens", "agent-read"],
+  // The rows below create things or open dialogs, so they come after the
+  // rows whose frames they would change.
+  ["connect", "/db/app/connect", "libSQL URL"],
+  [
+    "token-created",
+    "/tokens",
+    "agent-read",
+    () => {
+      browser("find", "role", "button", "click", "--name", "New token", "--exact")
+      browser("find", "placeholder", "ci-deploy", "fill", "my-agent")
+      // Reaches: the app database, not the whole workspace.
+      browser("find", "first", "[role=dialog] [role=combobox]", "click")
+      browser("find", "role", "option", "click", "--name", "app", "--exact")
+      browser("find", "role", "button", "click", "--name", "Create token", "--exact")
+      browser("wait", "--text", "my-agent is ready")
+      // Never a real token in a saved frame: swap it for a made-up one, then prove the swap.
+      browser("eval", `document.querySelectorAll('[data-agent-hidden] code').forEach((c) => { c.textContent = ${JSON.stringify(FAKE_TOKEN)} })`)
+      browser(
+        "wait",
+        "--fn",
+        // The boxes hold the fake token, and no other token text is anywhere on the page.
+        `(() => { const c = [...document.querySelectorAll('[data-agent-hidden] code')]; return c.length > 0 && c.every((e) => e.textContent === ${JSON.stringify(FAKE_TOKEN)}) && !/lmb_(?!tokEXAMPLE)\\w+_\\w+/.test(document.body.innerText) })()`,
+      )
+    },
+  ],
+  ["workspace-settings", "/settings", "Save limits"],
+  [
+    "bucket-connect",
+    "/buckets/photos/connect",
+    "S3 endpoint",
+    () => {
+      // Every S3 client snippet runs past 800 px, so this frame is taller.
+      browser("set", "viewport", "1280", "920", SCALE)
+      browser("find", "role", "tab", "click", "--name", "AWS SDK", "--exact")
+      browser("wait", "--text", "forcePathStyle")
+    },
+  ],
+]
+
+// SHOTS=a,b retakes only those; `setup` is the owner setup form.
+const shotNames = ["setup", ...shots.map((s) => s[0])]
+const shotsEnv = process.env.SHOTS?.trim()
+const wanted = new Set(shotsEnv ? shotsEnv.split(",").map((s) => s.trim()).filter(Boolean) : shotNames)
+const unknown = [...wanted].filter((s) => !shotNames.includes(s))
+if (unknown.length > 0) {
+  console.error(`unknown shot in SHOTS: ${unknown.join(", ")}. Valid names: ${shotNames.join(", ")}`)
+  process.exit(1)
+}
+
+// ---------------------------------------------------------------------------
 
 async function main() {
   if (spawnSync("agent-browser", ["--version"]).status !== 0) {
     throw new Error("agent-browser isn't on PATH. Install it, then run pnpm screenshots again.")
   }
+  // A run that was killed can leave its browser session open.
+  spawnSync("agent-browser", ["--session", SESSION, "close"])
 
   const T = realpathSync(mkdtempSync(join(tmpdir(), "lumbung-shots-")))
   if (!relative(root, T).startsWith("..")) throw new Error(`temp dir ${T} is inside the repo`)
@@ -175,7 +275,7 @@ async function main() {
   // Engine, with only the environment it needs.
   const enginePort = await freePort()
   const engineURL = `http://127.0.0.1:${enginePort}`
-  const base = { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? T }
+  const base = { PATH: process.env.PATH ?? "", HOME: T }
   const engine = start("lumbungd", join(T, "bin/lumbungd"), [], T, {
     ...base,
     LUMBUNG_DATA_DIR: join(T, "engine"),
@@ -227,9 +327,11 @@ async function main() {
   sql("analytics", "CREATE TABLE events (id INTEGER PRIMARY KEY, name TEXT NOT NULL, at TEXT NOT NULL DEFAULT (datetime('now')))")
   sql("analytics", "INSERT INTO events (name) VALUES ('signup'), ('login'), ('note_created'), ('note_created'), ('logout')")
   cli("db", "create", "blog")
+  await tick()
   for (let i = 0; i < 30; i++) sql("app", i % 3 === 0 ? "SELECT count(*) FROM notes" : "SELECT id, email, name FROM users")
   fails("app", "SELECT * FROM missing_table")
   fails("app", "SELECT * FROM comments")
+  await tick()
 
   cli("branch", "create", "try-name-index", "--db", "app")
   run(join(T, "bin/lumbung"), ["query", "--db", "app", "--branch", "try-name-index", "CREATE INDEX users_name ON users(name)"], { env: cliEnv })
@@ -245,6 +347,7 @@ async function main() {
     body: JSON.stringify({ every_minutes: 360, keep_count: 28, keep_days: 7 }),
   })
   if (!sched.ok) throw new Error(`snapshot schedule: ${sched.status} ${await sched.text()}`)
+  await tick()
 
   cli("bucket", "create", "photos")
   cli("bucket", "create", "exports")
@@ -257,13 +360,18 @@ async function main() {
     writeFileSync(join(files, `${name}.png`), Buffer.from(b64, "base64"))
     cli("object", "put", join(files, `${name}.png`), `photos/avatars/${name}.png`)
   }
+  cli("object", "put", join(files, "ana.png"), "photos/cover.png")
   cli("object", "put", join(files, "users.csv"), "exports/users.csv")
+  await tick()
 
   // Token secrets are printed once; they go nowhere.
   cli("token", "create", "--name", "my-app", "--db", "app", "--access", "write")
   cli("token", "create", "--name", "agent-read", "--db", "app", "--access", "read", "--expires-in-days", "30")
   cli("token", "create", "--name", "uploads", "--bucket", "photos", "--access", "write", "--access-key")
   cli("workspace", "create", "staging")
+  // Usage reads "3 of 20" only when the workspace has limits of its own.
+  cli("workspace", "update", "default", "--max-databases", "20", "--max-buckets", "10", "--max-database-bytes", "1GiB", "--max-object-bytes", "5GiB")
+  await tick()
   log("seeded the demo data")
 
   // Capture.
@@ -271,7 +379,12 @@ async function main() {
   cleanups.push(() => void spawnSync("agent-browser", ["--session", SESSION, "close"]))
   browser("set", "viewport", "1280", "800", SCALE)
 
-  for (const theme of THEMES) shoot(`${dashURL}/app/setup`, "setup", theme, "Create owner")
+  if (wanted.has("setup")) {
+    for (const theme of THEMES) {
+      shoot(`${dashURL}/app/setup`, "setup", theme, "Create owner")
+      await tick()
+    }
+  }
 
   const password = randomBytes(18).toString("base64url")
   browser("open", `${dashURL}/app/setup`)
@@ -283,42 +396,28 @@ async function main() {
   log("set up the owner")
 
   const ws = `${dashURL}/app/w/default`
-  const shots: [string, string, string, (() => void)?][] = [
-    ["overview", ws, "analytics"],
-    ["data", `${ws}/db/app/data?table=users`, "ana@example.com"],
-    [
-      "sql",
-      `${ws}/db/app/sql`,
-      "Run",
-      () => {
-        // The editor is the textarea in <main>: the branch picker in the header
-        // keeps a hidden one of its own. The page is server-rendered, so wait
-        // for React to own the editor (text typed earlier is wiped when the page
-        // hydrates), then check the text stuck before pressing Run.
-        const query = "SELECT id, email, name FROM users"
-        browser("wait", "--fn", "Object.keys(document.querySelector('main textarea') ?? {}).some((k) => k.startsWith('__reactProps'))")
-        browser("fill", "main textarea", query)
-        browser("wait", "--fn", `document.querySelector('main textarea')?.value === ${JSON.stringify(query)}`)
-        browser("find", "role", "button", "click", "--name", "Run", "--exact")
-        browser("wait", "--text", "hana@example.com")
-      },
-    ],
-    // Show the feature branch against main, so the diff reads "Added", as `lumbung branch diff` does.
-    ["branches", `${ws}/db/app/branches?branch=try-name-index&against=main`, "pr-128"],
-    ["snapshots", `${ws}/db/app/snapshots`, "before cleanup"],
-    ["bucket", `${ws}/buckets/photos`, "avatars"],
-    ["tokens", `${ws}/tokens`, "agent-read"],
-  ]
-  for (const [file, url, text, before] of shots) for (const theme of THEMES) shoot(url, file, theme, text, before)
+  for (const [file, path, text, before] of shots) {
+    if (!wanted.has(file)) continue
+    for (const theme of THEMES) {
+      shoot(`${ws}${path}`, file, theme, text, before)
+      if (file === "token-created") {
+        // Revoke the token the shot made, so the next theme and every later
+        // shot see the same three seeded tokens.
+        const made = (JSON.parse(cli("token", "list", "--json")) as { id: string; name: string }[]).filter((t) => t.name === "my-agent")
+        for (const t of made) cli("token", "revoke", t.id, "-y")
+      }
+      await tick()
+    }
+  }
 
   // Sizes.
-  let tooBig = false
-  for (const file of [...["setup"], ...shots.map((s) => s[0])].flatMap((f) => THEMES.map((t) => `${f}-${t}.png`))) {
+  const tooBig: string[] = []
+  for (const file of [...wanted].flatMap((f) => THEMES.map((t) => `${f}-${t}.png`))) {
     const size = statSync(join(outDir, file)).size
     log(`${file} ${(size / 1024).toFixed(0)} KB`)
-    if (size > MAX_BYTES) tooBig = true
+    if (size > MAX_BYTES) tooBig.push(file)
   }
-  if (tooBig) throw new Error("a PNG is over 300 KB; retake with SCREENSHOT_SCALE=1")
+  if (tooBig.length > 0) throw new Error(`over 300 KB: ${tooBig.join(", ")}. Trim the seed, or retake with SCREENSHOT_SCALE=1`)
 }
 
 try {

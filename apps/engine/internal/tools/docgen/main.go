@@ -1,5 +1,5 @@
 // Command docgen writes the docs reference pages that come from code:
-// Configuration (config.Settings), Error codes (apierr.Codes), the REST API
+// Configuration (config.Sections), Error codes (apierr.Codes), the REST API
 // (openapi.json, itself generated from the handlers) and the CLI (its
 // command tree). CI runs it
 // and fails when the committed pages differ, so they can't drift.
@@ -70,13 +70,23 @@ description: Every lumbungd setting, its environment variable and its default.
 	b.WriteString("lumbungd starts with no settings at all. Each setting below is read from its environment variable when that is set and not empty; otherwise the default applies.\n\n")
 	b.WriteString("```sh\nLUMBUNG_DATA_DIR=/srv/lumbung LUMBUNG_STATEMENT_TIMEOUT=10s lumbungd\n```\n\n")
 	b.WriteString("Durations use Go syntax (`500ms`, `30s`, `5m`). Sizes are bytes, or a number with `KiB`, `MiB`, `GiB`, `TiB` (powers of 1024) or `KB`, `MB`, `GB`, `TB` (powers of 1000).\n\n")
-	b.WriteString("| Variable | Kind | Default | What it does |\n|---|---|---|---|\n")
-	for _, s := range config.Settings {
-		def := "`" + s.Default + "`"
-		if s.Default == "" {
-			def = "none"
+	b.WriteString("The dashboard has its own settings: see [Dashboard configuration](/docs/reference/dashboard-configuration/).\n\n")
+	for i, sec := range config.Sections {
+		if i > 0 {
+			b.WriteString("\n")
 		}
-		fmt.Fprintf(&b, "| `%s` | %s | %s | %s |\n", s.Env, s.Kind, def, cell(s.Doc))
+		fmt.Fprintf(&b, "## %s\n\n", sec.Title)
+		if sec.Intro != "" {
+			b.WriteString(sec.Intro + "\n\n")
+		}
+		b.WriteString("| Variable | Kind | Default | What it does |\n|---|---|---|---|\n")
+		for _, s := range sec.Settings {
+			def := "`" + s.Default + "`"
+			if s.Default == "" {
+				def = "none"
+			}
+			fmt.Fprintf(&b, "| `%s` | %s | %s | %s |\n", s.Env, s.Kind, def, cell(s.Doc))
+		}
 	}
 	return b.Bytes()
 }

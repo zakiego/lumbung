@@ -5,6 +5,8 @@ description: Point-in-time copies of a branch, taken by hand or on a schedule, a
 
 A snapshot is a copy of one branch at one moment, kept as its own file. Taking one doesn't block writers.
 
+A snapshot lives in the data folder next to the branch, so it's an undo, not a backup. `lumbungd backup` doesn't copy snapshots. See [Back up and restore](/docs/guides/backup-restore/).
+
 ```sh
 lumbung snapshot create --db app --label "before cleanup"
 lumbung snapshot list --db app
@@ -31,12 +33,15 @@ Setting a schedule needs admin access. The dashboard has the same on a database'
 
 ## Restore
 
-Restoring never overwrites a branch. It creates a **new branch** from the snapshot. Check the new branch, then [promote](/docs/concepts/branches/#operations) it if it should become the default. That second step is always explicit.
+Restoring never overwrites a branch. It always makes a new one from the snapshot. Check the new branch, then [promote](/docs/concepts/branches/#operations) it if it should become the default. That second step is always explicit.
 
 ```sh
 SNAPSHOT=$(lumbung snapshot list --db app --json | jq -r '.[0].id')
-lumbung snapshot restore "$SNAPSHOT" --db app --into before-cleanup
+lumbung snapshot restore "$SNAPSHOT" --db app --into check-restore
+lumbung branch delete check-restore --db app --yes
 ```
+
+The last line throws the copy away again.
 
 ## Snapshots and deleted branches
 

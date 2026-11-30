@@ -65,14 +65,15 @@ An open transaction ends:
 
 - at `COMMIT`, `ROLLBACK` or `close`;
 - when the stream goes idle: it's rolled back and the next request gets `invalid_baton`;
-- when it passes `LUMBUNG_LIBSQL_TX_TIMEOUT` (60 s), even in the middle of a statement, which is interrupted; when SQLite rolls it back after an error (the statement timeout, a full branch); or when a statement that changed rows fails with `result_too_large`: later statements get `transaction_aborted` until `ROLLBACK`. A read past the caps fails alone;
+- when it passes `LUMBUNG_LIBSQL_TX_TIMEOUT` (60 s): a statement running at that moment is interrupted, the rest of that pipeline gets `transaction_aborted`, and the stream is closed, so the next request gets `invalid_baton`;
+- when SQLite rolls it back after an error (the statement timeout, a full branch), or a statement that changed rows fails with `result_too_large`: later statements get `transaction_aborted` until `ROLLBACK`. A read past the caps fails alone;
 - when the branch is reset, deleted or imported into, or the engine shuts down: it's rolled back first.
 
 `PRAGMA foreign_keys = OFF` outside a transaction applies to the next one, as the client's `migrate()` expects: foreign keys are off for it, and every foreign key is checked once before COMMIT. `PRAGMA foreign_keys = ON` clears it. While it's set, writes outside a transaction are refused with `bad_request`: wrap a table rebuild in `BEGIN` and `COMMIT`.
 
 ## Auth and limits
 
-Requests need `Authorization: Bearer <token>` with the same [scopes](/docs/concepts/tokens/) as the REST API. A read token gets read-only connections. A branch-limited token gets `forbidden` on another branch. Failed authentication and each token's requests are rate limited as on REST.
+Requests need `Authorization: Bearer <token>` with the same [scopes](/docs/concepts/tokens/) as the REST API. A read token gets read-only connections. A branch token gets `forbidden` on another branch. Failed authentication and each token's requests are rate limited as on REST.
 
 Every statement runs through the same engine path as REST, so the [limits](/docs/concepts/limits/) and the [security model](/docs/concepts/security-model/) apply unchanged: statement timeout, row and byte caps (per pipeline request), value, statement and parameter limits, branch and instance size limits, and the authorizer.
 

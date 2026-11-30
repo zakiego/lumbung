@@ -7,13 +7,18 @@ The engine serves the Model Context Protocol at `/mcp` (streamable HTTP). Agents
 
 ## 1. Make a token for the agent
 
-Give the agent the least it needs. A read-only token on one database is a good start:
+Give the agent the least it needs. A read token on one database is a good start:
 
 ```sh
 lumbung token create --name agent-read --db app --access read --expires-in-days 30
 ```
 
 The last line it prints is the token. It's shown once.
+
+In the dashboard, **New token** on the Tokens page does the same and shows the token once, next to the MCP URL.
+
+![The dialog after creating a token: the token, shown once, and the MCP URL to paste into an agent](/docs/screenshots/token-created-light.png)
+![The dialog after creating a token: the token, shown once, and the MCP URL to paste into an agent](/docs/screenshots/token-created-dark.png)
 
 ## 2. Connect the client
 

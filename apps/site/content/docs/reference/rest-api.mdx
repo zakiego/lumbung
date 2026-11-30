@@ -15,6 +15,7 @@ curl -s http://127.0.0.1:4870/v1/databases/app/query \
   -d '{"sql": "SELECT 1"}'
 ```
 
+- New to the API? Start with [Use the REST API](/docs/guides/rest/).
 - Errors are `application/problem+json` with a stable `code`; see [Error codes](/docs/reference/error-codes/).
 - Values in rows and parameters use the typed encoding in [Value encoding](/docs/reference/value-encoding/).
 - Lists take `limit` (1 to 200, default 50) and `cursor`, and return `data` and `next_cursor` (empty on the last page).

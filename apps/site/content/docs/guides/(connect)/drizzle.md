@@ -3,8 +3,6 @@ title: Use with Drizzle
 description: Define a schema in Drizzle, generate migrations with drizzle-kit, apply them with lumbung migrate, and query through @lumbung/client/drizzle.
 ---
 
-<!-- docs-test: empty-app -->
-
 `@lumbung/client/drizzle` runs Drizzle on a Lumbung branch through Drizzle's `sqlite-proxy` driver. The full example lives in `examples/drizzle` in the repository, and CI runs it against a real engine.
 
 ## 1. Install
@@ -38,9 +36,12 @@ import { defineConfig } from "drizzle-kit"
 export default defineConfig({ dialect: "sqlite", schema: "./src/schema.ts", out: "./drizzle" })
 ```
 
+Make a database for this guide. `app` from the Quickstart already has a `users` table.
+
 ```sh
+lumbung db create shop
 pnpm drizzle-kit generate
-lumbung migrate apply --db app --dir drizzle
+lumbung migrate apply --db shop --dir drizzle
 ```
 
 See [Run migrations](/docs/guides/migrations/) for how applied files are tracked.
@@ -52,7 +53,7 @@ import { drizzle } from "@lumbung/client/drizzle"
 import { eq } from "drizzle-orm"
 import * as schema from "./schema.ts"
 
-const db = drizzle({ url: "http://127.0.0.1:4870", token: process.env.LUMBUNG_TOKEN!, database: "app" }, { schema })
+const db = drizzle({ url: "http://127.0.0.1:4870", token: process.env.LUMBUNG_TOKEN!, database: "shop" }, { schema })
 
 // onConflictDoNothing keeps this safe to run twice.
 await db.insert(schema.users).values({ email: "ana@example.com", name: "Ana" }).onConflictDoNothing()
@@ -85,7 +86,7 @@ Pass `branch` to work on a branch, for example to try a migration first:
 <!-- docs-test: continue -->
 ```ts
 const preview = drizzle(
-  { url: "http://127.0.0.1:4870", token: process.env.LUMBUNG_TOKEN!, database: "app", branch: "pr-42" },
+  { url: "http://127.0.0.1:4870", token: process.env.LUMBUNG_TOKEN!, database: "shop", branch: "pr-42" },
   { schema },
 )
 ```

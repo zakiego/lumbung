@@ -220,4 +220,4 @@ await s3.send(new PutObjectCommand({ Bucket: "photos", Key: "2026/cat.txt", Body
 
 ## Docs
 
-Every docs page is also served as Markdown at `<site>/docs/<page>.md`, and `<site>/llms.txt` lists them. In this repo they live in `apps/site/content/docs/`. The most useful ones: `reference/rest-api.mdx`, `reference/sdk.md`, `guides/libsql.md`, `guides/ai-agents.md`, `reference/cli.mdx`, `guides/s3-clients.md`, `concepts/tokens.md`, `reference/error-codes.mdx`. Working examples are in `examples/libsql`, `examples/drizzle` and `examples/s3`.
+Every docs page is also served as Markdown at `<site>/docs/<page>.md`, and `<site>/llms.txt` lists them. The most useful ones: `/docs/reference/rest-api.md`, `/docs/reference/sdk.md`, `/docs/guides/libsql.md`, `/docs/guides/ai-agents.md`, `/docs/reference/cli.md`, `/docs/guides/s3-clients.md`, `/docs/concepts/tokens.md`, `/docs/concepts/workspaces.md`, `/docs/reference/error-codes.md`. In this repo the sources are under `apps/site/content/docs/`, with guides in group folders such as `guides/(connect)/` that aren't part of the URL. Working examples are in `examples/libsql`, `examples/drizzle` and `examples/s3`.

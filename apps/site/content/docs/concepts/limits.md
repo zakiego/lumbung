@@ -80,6 +80,16 @@ The default workspace starts with no limits of its own, so an instance that neve
 
 The byte limits work like the instance's: a write, a branch copy, an import or an upload that would pass one is refused before anything is kept, and reads and deletes keep working. Revoked tokens are cleared after `LUMBUNG_TRASH_RETENTION`; until then a workspace holds at most ten times its live-token limit in token records, so minting and revoking in a loop hits `limit_reached` too.
 
+## Request rates
+
+| Limit | Default | Setting | Error |
+|---|---|---|---|
+| Requests per second for one token, on average | 50 | `LUMBUNG_RATE_LIMIT` | `rate_limited` (429) |
+| Requests one token may make at once | 100 | `LUMBUNG_RATE_BURST` | `rate_limited` (429) |
+| Failed authentications per client address per minute | 20 | `LUMBUNG_AUTH_FAILURES_PER_MINUTE` | `rate_limited` (429) |
+
+The dashboard has its own limit on sign-in: 5 tries a minute per address.
+
 ## Requests from the dashboard
 
 The dashboard uses one token, the service token, for everyone who signs in. Its requests are counted per person, by the name it sends in `X-Lumbung-Actor`, so one person can't use up the rate limit for the rest. Only the service token is counted this way.

@@ -3,7 +3,7 @@ title: Install
 description: Run the engine with Docker or as a single binary, and install the lumbung CLI.
 ---
 
-Lumbung is two Go programs from one module: `lumbungd`, the engine, and `lumbung`, the CLI. Both are static binaries with no cgo, so they run anywhere Go builds. Both are single files with nothing else to install.
+Lumbung is two Go programs from one module: `lumbungd`, the engine, and `lumbung`, the CLI. Each is a single file with nothing else to install. Docker gives you the engine and the dashboard in one command. The binary route needs only Go.
 
 ## Requirements
 
@@ -38,16 +38,21 @@ go build -o bin/ ./cmd/lumbungd ./cmd/lumbung
 ./bin/lumbungd
 ```
 
-With no settings at all the engine starts: it creates `./data`, `meta.db` and a service token, and listens on `127.0.0.1:4870`. Leave it running. In a second terminal, in the same folder, log the CLI in with that token and run a first query:
+```text
+{"time":"...","level":"INFO","msg":"lumbungd starting","version":"dev","data_dir":".../apps/engine/data"}
+{"time":"...","level":"INFO","msg":"lumbungd listening","addr":"127.0.0.1:4870"}
+```
+
+With no settings at all the engine starts: it creates `./data`, `meta.db` and a service token, and listens on `127.0.0.1:4870`. Leave it running. In a second terminal, in the same folder, put both binaries on your `PATH`, export the service token and log in:
 
 <!-- docs-test: skip builds from source -->
 ```sh
-./bin/lumbungd service-token | ./bin/lumbung login --url http://127.0.0.1:4870
-./bin/lumbung db create app
-./bin/lumbung query "SELECT sqlite_version()" --db app
+export PATH="$PWD/bin:$PATH"
+export LUMBUNG_TOKEN=$(lumbungd service-token)
+lumbung login --url http://127.0.0.1:4870
 ```
 
-`lumbungd service-token` reads the token from the data folder, so run it where the engine runs, or with the same `LUMBUNG_DATA_DIR`. From here the [Quickstart](/docs/quickstart/#3-create-a-database-and-query-it) continues at step 3.
+`lumbungd service-token` reads the token from the data folder, so run it where the engine runs, or with the same `LUMBUNG_DATA_DIR`. Your shell is now where step 2 of the Quickstart leaves it, so [continue at step 3](/docs/quickstart/#3-create-a-database-and-query-it). Step 5 needs the dashboard: start it with [The dashboard without Docker](#the-dashboard-without-docker) and open the address that section gives, or skip the step.
 
 ### On a server
 
