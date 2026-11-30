@@ -160,7 +160,8 @@ function shoot(url: string, file: string, theme: string, waitText: string, befor
     try {
       browser("screenshot", debug)
       log(`failed at ${file}-${theme} on ${browser("eval", "location.href").trim()}, page in ${debug}`)
-      log(browser("snapshot").slice(0, 3000))
+      // The token dialog's snapshot can hold a real token, so it isn't printed.
+      if (file !== "token-created") log(browser("snapshot").slice(0, 3000))
     } catch {
       // The browser is gone too; the original error says why.
     }
@@ -219,7 +220,8 @@ const shots: [string, string, string, (() => void)?][] = [
       browser(
         "wait",
         "--fn",
-        `(() => { const c = [...document.querySelectorAll('[data-agent-hidden] code')]; return c.length > 0 && c.every((e) => e.textContent === ${JSON.stringify(FAKE_TOKEN)}) })()`,
+        // The boxes hold the fake token, and no other token text is anywhere on the page.
+        `(() => { const c = [...document.querySelectorAll('[data-agent-hidden] code')]; return c.length > 0 && c.every((e) => e.textContent === ${JSON.stringify(FAKE_TOKEN)}) && !/lmb_(?!tokEXAMPLE)\\w+_\\w+/.test(document.body.innerText) })()`,
       )
     },
   ],
@@ -398,6 +400,12 @@ async function main() {
     if (!wanted.has(file)) continue
     for (const theme of THEMES) {
       shoot(`${ws}${path}`, file, theme, text, before)
+      if (file === "token-created") {
+        // Revoke the token the shot made, so the next theme and every later
+        // shot see the same three seeded tokens.
+        const made = (JSON.parse(cli("token", "list", "--json")) as { id: string; name: string }[]).filter((t) => t.name === "my-agent")
+        for (const t of made) cli("token", "revoke", t.id, "-y")
+      }
       await tick()
     }
   }
