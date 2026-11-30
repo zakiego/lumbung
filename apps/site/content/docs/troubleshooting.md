@@ -29,6 +29,27 @@ Every error has a stable `code` (see [Error codes](/docs/reference/error-codes/)
 | `parent_gone` | A reset found the branch or snapshot it was made from deleted. | Make a new branch. |
 | `transaction_aborted`, `invalid_baton` | A libSQL transaction ended or timed out. | See [Use the libSQL client](/docs/guides/libsql/). |
 
+## Setting up
+
+A first setup fails in other ways, before any API error code. Under Docker, `docker compose logs engine` and `docker compose logs dashboard` show the messages from the engine and the dashboard.
+
+| You see | It means | Do this |
+|---|---|---|
+| `Invalid origin` on sign-in or setup | The address in the browser isn't `LUMBUNG_DASHBOARD_URL`. | Set it to the address people open, with scheme and port and without `/app`, and restart the dashboard. `localhost` and `127.0.0.1` are different addresses. See [Reverse proxy and TLS](/docs/self-hosting/reverse-proxy/#set-the-public-address-first). |
+| `That isn't this engine's service token.` | The token typed into setup isn't the one the engine has. | Print it again with `docker compose exec engine lumbungd service-token`. |
+| `No service token. Set LUMBUNG_SERVICE_TOKEN, or LUMBUNG_SERVICE_TOKEN_FILE to the engine's secrets/service-token.` | The dashboard can't read the token file. | Point `LUMBUNG_SERVICE_TOKEN_FILE` at the engine's `secrets/service-token`, and run the engine and the dashboard as the same user. |
+| A passkey stopped working | `LUMBUNG_DASHBOARD_URL` changed, and a passkey belongs to its hostname. | Sign in with the password and add the passkey again. |
+| 404 from a libSQL client or MCP behind a proxy | The proxy doesn't send those paths to the engine. | Send `/v1`, `/libsql`, `/mcp` and `/health` to the engine. See [Paths](/docs/self-hosting/reverse-proxy/#paths). |
+| Presigned URLs start with `http://` | The engine doesn't trust the proxy's `X-Forwarded-Proto`. | Put the proxy's address in `LUMBUNG_TRUSTED_PROXIES`. |
+| `the data folder is in use by another lumbungd or restore` | Two processes opened one data folder. | Stop the other one. |
+| `restore: ... isn't empty; restore into a new folder` | A full restore only goes into an empty folder. | Restore into a new folder or a new volume. See [Restore on a new machine](/docs/self-hosting/backups/#restore-on-a-new-machine). |
+| The engine container keeps restarting and its log says `config: LUMBUNG_...` | A setting has a value the engine can't read. | Fix the value the log names. |
+| `permission denied` from `lumbungd backup` under Docker | The host folder isn't writable by uid 65532, the user the image runs as. | Run `sudo chown 65532:65532 backups`. |
+
+## The shell says "jq: command not found"
+
+A few samples read JSON with `jq` (on the Snapshots, Workspaces and Back up and restore pages). Install it with your package manager.
+
 ## The CLI says "not logged in"
 
 Run `lumbung login --url <engine URL>`, or set `LUMBUNG_URL` and `LUMBUNG_TOKEN`. If you pass `--url` for a different instance, pass its token too: the saved token only goes to the saved URL.
