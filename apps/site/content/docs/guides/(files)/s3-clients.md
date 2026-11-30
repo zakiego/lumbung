@@ -11,6 +11,9 @@ Lumbung serves an S3-compatible API at `<engine>/v1/s3`. Existing S3 clients wor
 - **Path-style addressing** (`forcePathStyle`, `addressing_style = path`): buckets are in the path, not the hostname.
 - **Any region.** Lumbung accepts whatever region the client signs with; `us-east-1` is the usual choice.
 
+![The Connect tab of the photos bucket: the S3 endpoint, the region, path-style addressing, and code for S3 clients](/docs/screenshots/bucket-connect-light.png)
+![The Connect tab of the photos bucket: the S3 endpoint, the region, path-style addressing, and code for S3 clients](/docs/screenshots/bucket-connect-dark.png)
+
 The client needs an access key. Make one with a token, here for the bucket `photos` with write access:
 
 ```sh

@@ -98,6 +98,9 @@ A new workspace gets the limits from the request, or from the `LUMBUNG_WORKSPACE
 LUMBUNG_TOKEN=$(cat agent.token) lumbung workspace show
 ```
 
+![Workspace settings: what the default workspace uses against its limits, and the fields to change them](/docs/screenshots/workspace-settings-light.png)
+![Workspace settings: what the default workspace uses against its limits, and the fields to change them](/docs/screenshots/workspace-settings-dark.png)
+
 ## Deleting and restoring
 
 Deleting a workspace takes an instance admin and moves it to the trash:

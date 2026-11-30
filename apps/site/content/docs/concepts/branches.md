@@ -27,8 +27,8 @@ lumbung branch diff try-name-index --db app
 lumbung branch delete try-name-index --db app --yes
 ```
 
-![A database's branches in the dashboard](/docs/screenshots/branches-light.png)
-![A database's branches in the dashboard](/docs/screenshots/branches-dark.png)
+![The Branches tab with try-name-index picked. Its schema diff against main shows the added index users_name](/docs/screenshots/branches-light.png)
+![The Branches tab with try-name-index picked. Its schema diff against main shows the added index users_name](/docs/screenshots/branches-dark.png)
 
 ## Creating a branch
 

@@ -64,8 +64,8 @@ Buckets are in the sidebar under **Buckets**. A bucket page lists its objects:
 - The [object limits](/docs/concepts/limits/#object-storage) apply.
 - Downloads always save as files: the dashboard never shows an object's content in the page.
 
-![A bucket's objects, with folders and the upload button](/docs/screenshots/bucket-light.png)
-![A bucket's objects, with folders and the upload button](/docs/screenshots/bucket-dark.png)
+![A bucket's objects: two folders, a file and the upload button](/docs/screenshots/bucket-light.png)
+![A bucket's objects: two folders, a file and the upload button](/docs/screenshots/bucket-dark.png)
 
 An admin's bucket settings turn public read on or off, set the CORS origins for browser uploads, and delete the bucket once it is empty.
 
@@ -78,6 +78,16 @@ Each database and each bucket has a **Connect** tab. It lists the values a clien
 
 The code reads the token from `LUMBUNG_TOKEN` (and S3 keys from `LUMBUNG_ACCESS_KEY_ID` and `LUMBUNG_SECRET_ACCESS_KEY`), so no secret ever appears on the page. The URLs come from `LUMBUNG_PUBLIC_ENGINE_URL`, described in [Dashboard configuration](/docs/reference/dashboard-configuration/).
 
+![The Connect tab of the app database: the engine, libSQL and MCP URLs, and code for the SDK](/docs/screenshots/connect-light.png)
+![The Connect tab of the app database: the engine, libSQL and MCP URLs, and code for the SDK](/docs/screenshots/connect-dark.png)
+
+## Tokens
+
+Under **Workspace**, **Tokens** lists the workspace's tokens. **New token** asks for a name, what the token reaches, its access and an optional expiry. The token is shown once, next to the MCP URL an agent needs. When the token reaches a bucket, tick **S3 access key** for a token an S3 client will use. [Tokens and scopes](/docs/concepts/tokens/) explains the choices.
+
+![The dialog after creating a token: the token, shown once, and the MCP URL to paste into an agent](/docs/screenshots/token-created-light.png)
+![The dialog after creating a token: the token, shown once, and the MCP URL to paste into an agent](/docs/screenshots/token-created-dark.png)
+
 ## Workspaces
 
 Everything in the dashboard happens inside a [workspace](/docs/concepts/workspaces/). Its name is at the top of the sidebar and in the address, `/app/w/<workspace>/...`, so a link opens the same workspace for whoever you send it to, and two tabs can show two workspaces.
@@ -87,6 +97,9 @@ Click the name to switch. An owner also finds **New workspace** there. Under **W
 - **Settings** shows what the workspace uses against its limits. An owner can rename it, change the limits (an empty field means no limit) and delete it.
 - A deleted workspace stops working at once, with its databases, buckets and tokens. An owner restores it under **Instance > Settings** until the trash retention passes (see [Deleting and restoring](/docs/concepts/workspaces/#deleting-and-restoring)).
 - An owner moves a database or a bucket to another workspace from its **Settings** tab. Every token that reached it stops working, so make new ones in the new workspace.
+
+![Workspace settings: what the default workspace uses against its limits, and the fields to change them](/docs/screenshots/workspace-settings-light.png)
+![Workspace settings: what the default workspace uses against its limits, and the fields to change them](/docs/screenshots/workspace-settings-dark.png)
 
 **Tokens** and **Audit log** have two tabs for an owner: the workspace's, and the instance's. Instance tokens belong to no workspace and reach all of them, and the instance log holds every workspace's entries.
 

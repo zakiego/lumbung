@@ -13,8 +13,8 @@ lumbung object ls photos/notes/
 lumbung object get photos/notes/note.txt
 ```
 
-![The photos bucket in the dashboard, with two folders](/docs/screenshots/bucket-light.png)
-![The photos bucket in the dashboard, with two folders](/docs/screenshots/bucket-dark.png)
+![The photos bucket in the dashboard, with two folders and a file](/docs/screenshots/bucket-light.png)
+![The photos bucket in the dashboard, with two folders and a file](/docs/screenshots/bucket-dark.png)
 
 ## Buckets
 

@@ -15,6 +15,11 @@ lumbung token create --name agent-read --db app --access read --expires-in-days 
 
 The last line it prints is the token. It's shown once.
 
+In the dashboard, **New token** on the Tokens page does the same and shows the token once, next to the MCP URL.
+
+![The dialog after creating a token: the token, shown once, and the MCP URL to paste into an agent](/docs/screenshots/token-created-light.png)
+![The dialog after creating a token: the token, shown once, and the MCP URL to paste into an agent](/docs/screenshots/token-created-dark.png)
+
 ## 2. Connect the client
 
 A client asks for two things: the server URL, which is the engine's address followed by `/mcp`, and the token, sent as a bearer token.
