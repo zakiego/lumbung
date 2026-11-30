@@ -120,6 +120,10 @@ export default function Home() {
       <main id="main">
         <section className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 pt-10 pb-20 sm:px-6 md:pt-20 md:pb-28 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16 lg:px-8">
           <div>
+            <p className="mb-4 flex h-[26px] w-fit items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] pr-[11px] pl-[9px] text-[12px] font-[510] text-[var(--secondary-text)] md:mb-5">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-[#d97706] shadow-[0_0_0_3px_rgb(217_119_6/0.16)]" />
+              Experimental
+            </p>
             <h1 className="-ml-0.5 text-[32px] leading-[1.12] font-[510] tracking-[-0.022em] text-balance md:text-[44px] md:leading-[1.08]">
               {site.headline}
             </h1>
