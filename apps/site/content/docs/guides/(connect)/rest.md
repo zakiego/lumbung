@@ -130,13 +130,15 @@ page=$(curl -s "http://127.0.0.1:4870/v1/databases/app/branches?limit=1" \
   -H "Authorization: Bearer $LUMBUNG_TOKEN")
 echo "$page" | jq -r '.data[].name'
 cursor=$(echo "$page" | jq -r .next_cursor)
-curl -s "http://127.0.0.1:4870/v1/databases/app/branches?limit=1&cursor=$cursor" \
-  -H "Authorization: Bearer $LUMBUNG_TOKEN"
+if [ -n "$cursor" ]; then
+  curl -s "http://127.0.0.1:4870/v1/databases/app/branches?limit=1&cursor=$cursor" \
+    -H "Authorization: Bearer $LUMBUNG_TOKEN"
+fi
 ```
 
 ## Create things
 
-Create requests take an `Idempotency-Key` header. You choose the key. A retry from the same token with the same key and the same body within 24 hours gets the first answer back instead of making a second branch, so a request lost to a timeout is safe to send again.
+Create requests take an `Idempotency-Key` header. You choose the key. A retry from the same token with the same key and the same body within 24 hours gets the first answer back instead of making a second branch, so a request lost to a timeout is safe to send again. A key names one create, so a new branch needs a new key: the sample below puts the time in it.
 
 This makes a branch `rest-try`, takes a snapshot of it, and then deletes both, so the page leaves nothing behind:
 
@@ -144,7 +146,7 @@ This makes a branch `rest-try`, takes a snapshot of it, and then deletes both, s
 curl -s http://127.0.0.1:4870/v1/databases/app/branches \
   -H "Authorization: Bearer $LUMBUNG_TOKEN" \
   -H "Content-Type: application/json" \
-  -H "Idempotency-Key: rest-try-1" \
+  -H "Idempotency-Key: rest-try-$(date +%s)" \
   -d '{"name": "rest-try"}'
 
 snapshot=$(curl -s http://127.0.0.1:4870/v1/databases/app/branches/rest-try/snapshots \
