@@ -120,10 +120,11 @@ After the retention the workspace is removed for good: its databases, snapshots,
 
 ## Moving a database or a bucket
 
-An instance admin can move a database or a bucket into another workspace, for example to give something that started in the default workspace a workspace of its own:
+An instance admin can move a database or a bucket into another workspace, for example to give something that started in the default workspace a workspace of its own. Here a new database is made in the default workspace and moved:
 
 ```sh
-lumbung db move app --to agent --yes
+lumbung db create inbox
+lumbung db move inbox --to agent --yes
 ```
 
 The command acts where the database is now (here the default workspace; add `--workspace` for another). `lumbung bucket move` does the same for a bucket. Over REST they are `POST /v1/databases/<db>/move` and `POST /v1/buckets/<bucket>/move` with `{"workspace": "agent"}`.
