@@ -31,12 +31,15 @@ Setting a schedule needs admin access. The dashboard has the same on a database'
 
 ## Restore
 
-Restoring never overwrites a branch. It creates a **new branch** from the snapshot. Check the new branch, then [promote](/docs/concepts/branches/#operations) it if it should become the default. That second step is always explicit.
+Restoring never overwrites a branch. It always makes a new one from the snapshot. Check the new branch, then [promote](/docs/concepts/branches/#operations) it if it should become the default. That second step is always explicit.
 
 ```sh
 SNAPSHOT=$(lumbung snapshot list --db app --json | jq -r '.[0].id')
-lumbung snapshot restore "$SNAPSHOT" --db app --into before-cleanup
+lumbung snapshot restore "$SNAPSHOT" --db app --into check-restore
+lumbung branch delete check-restore --db app --yes
 ```
+
+The last line throws the copy away again.
 
 ## Snapshots and deleted branches
 

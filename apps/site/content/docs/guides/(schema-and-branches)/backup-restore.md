@@ -25,6 +25,8 @@ lumbung query "SELECT count(*) FROM users" --db app --branch before-cleanup
 lumbung branch promote before-cleanup --db app
 ```
 
+The default branch is now `before-cleanup`. `main` is still there as an ordinary, protected branch with the rows as they were after the delete. A request that names no branch reads the new default. A client that names `main`, such as a libSQL URL, keeps reading `main` until you point it at the new branch, or rename the branches in the dashboard.
+
 Restoring never overwrites a branch. Set a schedule to take snapshots automatically; see [Snapshots](/docs/concepts/snapshots/#schedules).
 
 ## Backups
