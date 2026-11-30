@@ -130,6 +130,7 @@ lumbung branch delete try-name-index --db app --yes
 
 - [Use the dashboard](/docs/guides/dashboard/): set up the owner and look at `app` and its branches.
 - [Connect from Node](/docs/guides/node/) with the TypeScript SDK.
+- [Use the REST API](/docs/guides/rest/) with curl, from any language.
 - [Tokens and scopes](/docs/concepts/tokens/): make a token for each app instead of using the service token.
 - [Use from an AI agent](/docs/guides/ai-agents/): connect an agent over MCP.
 - [Docker Compose](/docs/self-hosting/docker-compose/) for running it for real.

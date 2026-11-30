@@ -85,6 +85,7 @@ description: Every endpoint of the Lumbung REST API, generated from its OpenAPI 
 	b.WriteString("Every endpoint is under `/v1` and needs `Authorization: Bearer <token>`. `{db}` and `{branch}` take a name or an id. The machine-readable document is served at `/v1/openapi.json` and committed as `apps/engine/openapi.json`.\n\n")
 	b.WriteString("A request acts in the token's workspace; an instance token names one by putting `/v1/workspaces/{workspace}` in front of any path below.\n\n")
 	b.WriteString("```sh\ncurl -s http://127.0.0.1:4870/v1/databases/app/query \\\n  -H \"Authorization: Bearer $LUMBUNG_TOKEN\" -H \"Content-Type: application/json\" \\\n  -d '{\"sql\": \"SELECT 1\"}'\n```\n\n")
+	b.WriteString("- New to the API? Start with [Use the REST API](/docs/guides/rest/).\n")
 	b.WriteString("- Errors are `application/problem+json` with a stable `code`; see [Error codes](/docs/reference/error-codes/).\n")
 	b.WriteString("- Values in rows and parameters use the typed encoding in [Value encoding](/docs/reference/value-encoding/).\n")
 	b.WriteString("- Lists take `limit` (1 to 200, default 50) and `cursor`, and return `data` and `next_cursor` (empty on the last page).\n")
