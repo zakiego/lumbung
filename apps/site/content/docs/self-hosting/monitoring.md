@@ -56,6 +56,6 @@ services:
 
 ## Disk
 
-The engine refuses to create databases, branches, snapshots and imports when the disk has less than `LUMBUNG_MIN_FREE_DISK` (2 GiB) free, and stops writes past `LUMBUNG_MAX_INSTANCE_BYTES`. Alert on free disk well above that threshold.
+When the disk has less than `LUMBUNG_MIN_FREE_DISK` (2 GiB) free, the engine refuses to create databases, branches, snapshots and imports, and refuses object uploads. Past `LUMBUNG_MAX_INSTANCE_BYTES` it stops writes. Alert on free disk well above that threshold.
 
 Also alert when the newest folder in your backups is more than a day old. Nothing else tells you the nightly stopped.
