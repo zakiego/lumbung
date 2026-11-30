@@ -11,6 +11,8 @@
 // Settings:
 //   SCREENSHOTS_SKIP_BUILD=1   reuse apps/dashboard/.output instead of building
 //   SCREENSHOT_SCALE=1         capture at device scale 1 (default 2)
+//   SHOTS=connect,bucket       retake only these shots (default all); the seed
+//                              and the owner setup still run
 //
 // Never in frame: the service token, a token or access key secret, an invite
 // link or a real hostname. The script only opens list pages.
@@ -152,6 +154,48 @@ function shoot(url: string, file: string, theme: string, waitText: string, befor
 }
 
 // ---------------------------------------------------------------------------
+// Shots
+
+// Every shot after the owner setup: name, path under the default workspace,
+// text to wait for, and an optional step before the capture.
+const shots: [string, string, string, (() => void)?][] = [
+  ["overview", "", "analytics"],
+  ["data", "/db/app/data?table=users", "ana@example.com"],
+  [
+    "sql",
+    "/db/app/sql",
+    "Run",
+    () => {
+      // The editor is the textarea in <main>: the branch picker in the header
+      // keeps a hidden one of its own. The page is server-rendered, so wait
+      // for React to own the editor (text typed earlier is wiped when the page
+      // hydrates), then check the text stuck before pressing Run.
+      const query = "SELECT id, email, name FROM users"
+      browser("wait", "--fn", "Object.keys(document.querySelector('main textarea') ?? {}).some((k) => k.startsWith('__reactProps'))")
+      browser("fill", "main textarea", query)
+      browser("wait", "--fn", `document.querySelector('main textarea')?.value === ${JSON.stringify(query)}`)
+      browser("find", "role", "button", "click", "--name", "Run", "--exact")
+      browser("wait", "--text", "hana@example.com")
+    },
+  ],
+  // Show the feature branch against main, so the diff reads "Added", as `lumbung branch diff` does.
+  ["branches", "/db/app/branches?branch=try-name-index&against=main", "pr-128"],
+  ["snapshots", "/db/app/snapshots", "before cleanup"],
+  ["bucket", "/buckets/photos", "avatars"],
+  ["tokens", "/tokens", "agent-read"],
+]
+
+// SHOTS=a,b retakes only those; `setup` is the owner setup form.
+const shotNames = ["setup", ...shots.map((s) => s[0])]
+const shotsEnv = process.env.SHOTS?.trim()
+const wanted = new Set(shotsEnv ? shotsEnv.split(",").map((s) => s.trim()).filter(Boolean) : shotNames)
+const unknown = [...wanted].filter((s) => !shotNames.includes(s))
+if (unknown.length > 0) {
+  console.error(`unknown shot in SHOTS: ${unknown.join(", ")}. Valid names: ${shotNames.join(", ")}`)
+  process.exit(1)
+}
+
+// ---------------------------------------------------------------------------
 
 async function main() {
   if (spawnSync("agent-browser", ["--version"]).status !== 0) {
@@ -271,7 +315,7 @@ async function main() {
   cleanups.push(() => void spawnSync("agent-browser", ["--session", SESSION, "close"]))
   browser("set", "viewport", "1280", "800", SCALE)
 
-  for (const theme of THEMES) shoot(`${dashURL}/app/setup`, "setup", theme, "Create owner")
+  if (wanted.has("setup")) for (const theme of THEMES) shoot(`${dashURL}/app/setup`, "setup", theme, "Create owner")
 
   const password = randomBytes(18).toString("base64url")
   browser("open", `${dashURL}/app/setup`)
@@ -283,42 +327,19 @@ async function main() {
   log("set up the owner")
 
   const ws = `${dashURL}/app/w/default`
-  const shots: [string, string, string, (() => void)?][] = [
-    ["overview", ws, "analytics"],
-    ["data", `${ws}/db/app/data?table=users`, "ana@example.com"],
-    [
-      "sql",
-      `${ws}/db/app/sql`,
-      "Run",
-      () => {
-        // The editor is the textarea in <main>: the branch picker in the header
-        // keeps a hidden one of its own. The page is server-rendered, so wait
-        // for React to own the editor (text typed earlier is wiped when the page
-        // hydrates), then check the text stuck before pressing Run.
-        const query = "SELECT id, email, name FROM users"
-        browser("wait", "--fn", "Object.keys(document.querySelector('main textarea') ?? {}).some((k) => k.startsWith('__reactProps'))")
-        browser("fill", "main textarea", query)
-        browser("wait", "--fn", `document.querySelector('main textarea')?.value === ${JSON.stringify(query)}`)
-        browser("find", "role", "button", "click", "--name", "Run", "--exact")
-        browser("wait", "--text", "hana@example.com")
-      },
-    ],
-    // Show the feature branch against main, so the diff reads "Added", as `lumbung branch diff` does.
-    ["branches", `${ws}/db/app/branches?branch=try-name-index&against=main`, "pr-128"],
-    ["snapshots", `${ws}/db/app/snapshots`, "before cleanup"],
-    ["bucket", `${ws}/buckets/photos`, "avatars"],
-    ["tokens", `${ws}/tokens`, "agent-read"],
-  ]
-  for (const [file, url, text, before] of shots) for (const theme of THEMES) shoot(url, file, theme, text, before)
+  for (const [file, path, text, before] of shots) {
+    if (!wanted.has(file)) continue
+    for (const theme of THEMES) shoot(`${ws}${path}`, file, theme, text, before)
+  }
 
   // Sizes.
-  let tooBig = false
-  for (const file of [...["setup"], ...shots.map((s) => s[0])].flatMap((f) => THEMES.map((t) => `${f}-${t}.png`))) {
+  const tooBig: string[] = []
+  for (const file of [...wanted].flatMap((f) => THEMES.map((t) => `${f}-${t}.png`))) {
     const size = statSync(join(outDir, file)).size
     log(`${file} ${(size / 1024).toFixed(0)} KB`)
-    if (size > MAX_BYTES) tooBig = true
+    if (size > MAX_BYTES) tooBig.push(file)
   }
-  if (tooBig) throw new Error("a PNG is over 300 KB; retake with SCREENSHOT_SCALE=1")
+  if (tooBig.length > 0) throw new Error(`over 300 KB: ${tooBig.join(", ")}. Trim the seed, or retake with SCREENSHOT_SCALE=1`)
 }
 
 try {
