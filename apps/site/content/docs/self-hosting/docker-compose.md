@@ -15,6 +15,8 @@ docker compose exec engine lumbungd service-token
 
 Open `http://localhost:4871/app` and set up the owner with that token (see [Use the dashboard](/docs/guides/dashboard/)).
 
+On a remote server, forward the port first: `ssh -L 4871:127.0.0.1:4871 <server>`, then open `http://localhost:4871/app` on your own machine. Or put the [proxy](/docs/self-hosting/reverse-proxy/) in front first and open the public address.
+
 ## What's in the engine image
 
 - `lumbungd` and the `lumbung` CLI, static binaries on a distroless base.
