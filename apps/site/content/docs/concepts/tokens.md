@@ -153,6 +153,6 @@ Keep them for people and scripts that run the instance. An app or an agent gets 
 
 ## The service token
 
-On first start lumbungd creates one instance admin token for the dashboard and writes it to `secrets/service-token` in the data folder, readable only by its owner. Set `LUMBUNG_SERVICE_TOKEN` to use your own instead. The service token can't be revoked through the API; replace it by changing the variable or the file and restarting.
+On first start lumbungd creates one instance admin token for the dashboard and writes it to `secrets/service-token` in the data folder, readable only by its owner. Set `LUMBUNG_SERVICE_TOKEN` to use your own instead. The service token can't be revoked through the API. To replace it, see [Rotate the service token](/docs/self-hosting/hardening/#rotate-the-service-token).
 
 The dashboard sends `X-Lumbung-Actor` with the signed-in user, so the [audit log](/docs/reference/rest-api/#read-the-workspaces-audit-log) records who acted. For a user who isn't an owner it also sends `X-Lumbung-Actor-Access` with `read`, `write` or `admin`. The engine then treats the request as a workspace token at that level in the workspace the URL names, so a user's role is enforced by the engine and not only by the dashboard. The header can only lower what a request may do, and it needs a URL that names the workspace. Both headers are ignored on every other token.
