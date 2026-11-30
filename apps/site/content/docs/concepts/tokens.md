@@ -9,6 +9,8 @@ Every request carries a token:
 curl -H "Authorization: Bearer $LUMBUNG_TOKEN" http://127.0.0.1:4870/v1/databases
 ```
 
+`LUMBUNG_TOKEN` here is the service token you exported in the [Quickstart](/docs/quickstart/#2-install-the-cli-and-log-in).
+
 A token looks like `lmb_<id>_<secret>`. Lumbung stores only a SHA-256 hash of it and shows the full token once, when it is created. The id part is public: it names the token in lists and the audit log.
 
 ## Which token do I need?
@@ -21,10 +23,18 @@ A token looks like `lmb_<id>_<secret>`. Lumbung stores only a SHA-256 hash of it
 | An app or agent that makes its own databases | A workspace token with `admin` | See [Workspaces](/docs/concepts/workspaces/) |
 | Running the instance | An instance token, or the service token | See [Instance tokens](#instance-tokens) |
 
-The full token is printed once, as the last line. Keep it somewhere safe; Lumbung stores only a hash.
+The command prints the full token once, alone on standard output, so `TOKEN=$(lumbung token create ...)` captures it. With `--access-key`, two more lines follow it: the access key id and the secret access key. Add `--json` to get all three by name. Keep them somewhere safe: Lumbung stores only a hash of the token.
 
 ![The Tokens page, listing three tokens with what each reaches and its access](/docs/screenshots/tokens-light.png)
 ![The Tokens page, listing three tokens with what each reaches and its access](/docs/screenshots/tokens-dark.png)
+
+```sh
+TOKEN=$(lumbung token create --name report --db app --access read)
+LUMBUNG_TOKEN=$TOKEN lumbung query "SELECT count(*) FROM users" --db app
+lumbung token list
+```
+
+The new token is set for one command, so your shell keeps its own login. `lumbung token list` shows each token's id, what it reaches and when it was last used. Revoke one with `lumbung token revoke <id> --yes`.
 
 ## Scope and access
 
@@ -131,13 +141,13 @@ Creating a token takes no `Idempotency-Key`: replaying the response would mean s
 
 An instance token belongs to no workspace. With admin access it makes workspaces and sets their limits, makes other instance tokens and reads the audit log of the whole instance. It can also work inside any workspace at its level: on the usual URLs it acts in the default workspace, and with `/v1/workspaces/<workspace>` in front, in that one.
 
-Instance tokens are made, listed and revoked at `/v1/instance/tokens`, by an instance admin:
+An instance admin makes them with `--instance`:
 
 ```sh
-curl -s -X POST http://127.0.0.1:4870/v1/instance/tokens \
-  -H "Authorization: Bearer $LUMBUNG_TOKEN" -H "Content-Type: application/json" \
-  -d '{"name": "operator", "access": "admin", "expires_in_days": 30}' | jq -r .scope
+lumbung token create --name operator --access admin --expires-in-days 30 --instance
 ```
+
+List them with `lumbung token list --instance` and end one with `lumbung token revoke <id> --instance --yes`. Over REST they live at `/v1/instance/tokens`.
 
 Keep them for people and scripts that run the instance. An app or an agent gets a workspace token.
 
