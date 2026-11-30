@@ -1,4 +1,4 @@
 {
   "title": "Concepts",
-  "pages": ["databases", "branches", "snapshots", "tokens", "workspaces", "buckets", "limits", "security-model"]
+  "pages": ["databases", "branches", "snapshots", "buckets", "workspaces", "tokens", "limits", "security-model"]
 }
