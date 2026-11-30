@@ -20,7 +20,7 @@ lumbung token create --name s3 --bucket photos --access write --access-key --jso
 
 If you already made `photos` on another page, the first line answers `name_taken`. Go on with the next one.
 
-The id and secret are in `access_key_id` and `secret_access_key`. The secret is shown once. In the dashboard, open Tokens, pick the bucket under Reaches and tick S3 access key.
+The id and secret are in `access_key_id` and `secret_access_key`. The secret is shown once. In the dashboard, open **Tokens**, pick the bucket under **Reaches** and tick **S3 access key**.
 
 ## The AWS SDK for JavaScript
 

@@ -127,4 +127,4 @@ http://127.0.0.1:4870/libsql/app/main/
 http://127.0.0.1:4870/libsql/app/pr-42/
 ```
 
-The client sends the token as `Authorization: Bearer`, with the same scopes as the REST API. A branch-limited token gets `forbidden` on any other branch's URL. See [the protocol reference](/docs/reference/libsql-protocol/) for what the endpoint supports.
+The client sends the token as `Authorization: Bearer`, with the same scopes as the REST API. A branch token gets `forbidden` on any other branch's URL. See [the protocol reference](/docs/reference/libsql-protocol/) for what the endpoint supports.

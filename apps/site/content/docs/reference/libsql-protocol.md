@@ -73,7 +73,7 @@ An open transaction ends:
 
 ## Auth and limits
 
-Requests need `Authorization: Bearer <token>` with the same [scopes](/docs/concepts/tokens/) as the REST API. A read token gets read-only connections. A branch-limited token gets `forbidden` on another branch. Failed authentication and each token's requests are rate limited as on REST.
+Requests need `Authorization: Bearer <token>` with the same [scopes](/docs/concepts/tokens/) as the REST API. A read token gets read-only connections. A branch token gets `forbidden` on another branch. Failed authentication and each token's requests are rate limited as on REST.
 
 Every statement runs through the same engine path as REST, so the [limits](/docs/concepts/limits/) and the [security model](/docs/concepts/security-model/) apply unchanged: statement timeout, row and byte caps (per pipeline request), value, statement and parameter limits, branch and instance size limits, and the authorizer.
 

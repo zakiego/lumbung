@@ -7,7 +7,7 @@ The engine serves the Model Context Protocol at `/mcp` (streamable HTTP). Agents
 
 ## 1. Make a token for the agent
 
-Give the agent the least it needs. A read-only token on one database is a good start:
+Give the agent the least it needs. A read token on one database is a good start:
 
 ```sh
 lumbung token create --name agent-read --db app --access read --expires-in-days 30

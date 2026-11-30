@@ -3,7 +3,7 @@ title: Databases
 description: What a database is in Lumbung, how it's named, and what happens when you delete one.
 ---
 
-A database is a set of branches that share a name, and each branch is a plain SQLite file on the server. The database lives in a [workspace](/docs/concepts/workspaces/), and its name is unique there: two workspaces can each have a database called `notes`. Every database starts with one branch, `main`, which is its default: requests that don't name a branch go there.
+A database is a set of branches that share a name, and each branch is a plain SQLite file in the engine's data folder. The database lives in a [workspace](/docs/concepts/workspaces/), and its name is unique there: two workspaces can each have a database called `notes`. Every database starts with one branch, `main`, which is its default: requests that don't name a branch go there.
 
 Clients never see file paths. They address a database by its name or its id:
 

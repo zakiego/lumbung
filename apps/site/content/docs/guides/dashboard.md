@@ -7,7 +7,7 @@ The dashboard runs next to the engine and talks to it through the same REST API 
 
 ## Set up the owner
 
-The first visit opens the setup page. It asks for the engine's service token, which proves you can reach the server, so nobody who finds a fresh dashboard first can claim it:
+The first visit opens the setup page. It asks for the engine's service token, which proves you run this instance, so nobody who finds a fresh dashboard first can claim it:
 
 ![The setup page, asking for the service token, a name, an email and a password](/docs/screenshots/setup-light.png)
 ![The setup page, asking for the service token, a name, an email and a password](/docs/screenshots/setup-dark.png)
@@ -21,7 +21,7 @@ Paste it, then pick your name, email and a password of at least 10 characters. Y
 
 ## Find your way around
 
-The sidebar has the workspace's name at the top, then **Overview**, **Databases** and **Buckets**. An admin of the workspace also sees **Workspace** (Tokens, Audit log, Trash, Settings), and an owner sees **Instance** (Members, Settings). Your account and sign-out are in the menu at the bottom.
+The sidebar has the workspace's name at the top, then **Overview**, **Databases** and **Buckets**. An admin of the workspace also sees **Workspace** (**Tokens**, **Audit log**, **Trash**, **Settings**), and an owner sees **Instance** (**Members**, **Settings**). Your account and sign-out are in the menu at the bottom.
 
 ![The workspace home page, with the sidebar on the left and the database list](/docs/screenshots/overview-light.png)
 ![The workspace home page, with the sidebar on the left and the database list](/docs/screenshots/overview-dark.png)

@@ -3,7 +3,7 @@ title: Run migrations
 description: Apply a folder of .sql migrations to a branch with lumbung migrate, and test them on a branch first.
 ---
 
-`lumbung migrate apply` runs every `.sql` file in a folder, in name order, that hasn't run on the branch yet. Each file runs in its own transaction, so a failing file changes nothing and the ones before it stay applied. `migrate status` only reads, so a read-only token can check what's pending.
+`lumbung migrate apply` runs every `.sql` file in a folder, in name order, that hasn't run on the branch yet. Each file runs in its own transaction, so a failing file changes nothing and the ones before it stay applied. `migrate status` only reads, so a read token can check what's pending.
 
 A migration is a plain SQL file. Name files so they sort in the order they should run:
 
