@@ -70,7 +70,8 @@ test("clicking a tab selects it at once, and the URL follows", async () => {
   await waitFor(() => expect(router.state.location.href).toBe("/w/agents/tokens?scope=instance"))
 })
 
-const onPage = () => agent.snapshot().filter((e) => !e.offPage && e.component !== "more")
+// "more" and "closed" are ui-sdk summaries of what the snapshot left out, not controls.
+const onPage = () => agent.snapshot().filter((e) => !e.offPage && e.component !== "more" && e.component !== "closed")
 
 test("an agent finds the scope tabs by name and sees both scopes", async () => {
   await frame(true)
