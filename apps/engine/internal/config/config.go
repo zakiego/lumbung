@@ -157,11 +157,11 @@ var Settings = []Setting{
 
 	{"LUMBUNG_MAX_BRANCH_BYTES", KindBytes, "1GiB", "Largest a branch file may grow. Writes past it fail with `branch_size_limit`.", bytesOf(func(c *Config) *int64 { return &c.MaxBranchBytes })},
 	{"LUMBUNG_MAX_INSTANCE_BYTES", KindBytes, "10GiB", "Total size of all branch files. Writes that would pass it fail with `instance_quota_exceeded`.", bytesOf(func(c *Config) *int64 { return &c.MaxInstanceBytes })},
-	{"LUMBUNG_MIN_FREE_DISK", KindBytes, "2GiB", "Creating a database, branch, snapshot or import is refused with HTTP 507 when the disk has less free space than this.", bytesOf(func(c *Config) *int64 { return &c.MinFreeDiskBytes })},
+	{"LUMBUNG_MIN_FREE_DISK", KindBytes, "2GiB", "Creating a database, branch, snapshot or import, or uploading an object, is refused with HTTP 507 when the disk has less free space than this.", bytesOf(func(c *Config) *int64 { return &c.MinFreeDiskBytes })},
 	{"LUMBUNG_MAX_DATABASES", KindInt, "100", "Most databases on the instance, in every workspace together, counting ones in the trash.", integer(func(c *Config) *int { return &c.MaxDatabases })},
 	{"LUMBUNG_MAX_BRANCHES", KindInt, "50", "Most branches in one database.", integer(func(c *Config) *int { return &c.MaxBranches })},
 
-	{"LUMBUNG_TRASH_RETENTION", KindDuration, "168h", "How long a deleted database stays in the trash, restorable, before its files are removed.", dur(func(c *Config) *time.Duration { return &c.TrashRetention })},
+	{"LUMBUNG_TRASH_RETENTION", KindDuration, "168h", "How long a deleted database or workspace stays in the trash, restorable, before its files are removed. Revoked tokens are cleared after the same time.", dur(func(c *Config) *time.Duration { return &c.TrashRetention })},
 	{"LUMBUNG_MAX_IMPORT_BYTES", KindBytes, "1GiB", "Largest `.db` file or SQL dump an import accepts. The branch size limit also applies.", bytesOf(func(c *Config) *int64 { return &c.MaxImportBytes })},
 	{"LUMBUNG_IMPORT_TIMEOUT", KindDuration, "10m", "Longest an import may run, in place of the statement timeout.", dur(func(c *Config) *time.Duration { return &c.ImportTimeout })},
 

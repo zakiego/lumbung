@@ -27,10 +27,10 @@ Durations use Go syntax (`500ms`, `30s`, `5m`). Sizes are bytes, or a number wit
 | `LUMBUNG_MAX_SQL_BYTES` | bytes | `1MiB` | Longest statement text. |
 | `LUMBUNG_MAX_BRANCH_BYTES` | bytes | `1GiB` | Largest a branch file may grow. Writes past it fail with `branch_size_limit`. |
 | `LUMBUNG_MAX_INSTANCE_BYTES` | bytes | `10GiB` | Total size of all branch files. Writes that would pass it fail with `instance_quota_exceeded`. |
-| `LUMBUNG_MIN_FREE_DISK` | bytes | `2GiB` | Creating a database, branch, snapshot or import is refused with HTTP 507 when the disk has less free space than this. |
+| `LUMBUNG_MIN_FREE_DISK` | bytes | `2GiB` | Creating a database, branch, snapshot or import, or uploading an object, is refused with HTTP 507 when the disk has less free space than this. |
 | `LUMBUNG_MAX_DATABASES` | integer | `100` | Most databases on the instance, in every workspace together, counting ones in the trash. |
 | `LUMBUNG_MAX_BRANCHES` | integer | `50` | Most branches in one database. |
-| `LUMBUNG_TRASH_RETENTION` | duration | `168h` | How long a deleted database stays in the trash, restorable, before its files are removed. |
+| `LUMBUNG_TRASH_RETENTION` | duration | `168h` | How long a deleted database or workspace stays in the trash, restorable, before its files are removed. Revoked tokens are cleared after the same time. |
 | `LUMBUNG_MAX_IMPORT_BYTES` | bytes | `1GiB` | Largest `.db` file or SQL dump an import accepts. The branch size limit also applies. |
 | `LUMBUNG_IMPORT_TIMEOUT` | duration | `10m` | Longest an import may run, in place of the statement timeout. |
 | `LUMBUNG_SERVICE_TOKEN` | string | none | An instance admin token for the dashboard. When unset, lumbungd generates one on first start and writes it to `secrets/service-token` in the data folder, mode 600. |
