@@ -17,6 +17,23 @@ Open `http://localhost:4871/app` and set up the owner with that token (see [Use 
 
 On a remote server, forward the port first: `ssh -L 4871:127.0.0.1:4871 <server>`, then open `http://localhost:4871/app` on your own machine. Or put the [proxy](/docs/self-hosting/reverse-proxy/) in front first and open the public address.
 
+## At a glance
+
+| | Engine | Dashboard |
+|---|---|---|
+| Port | `127.0.0.1:4870` | `127.0.0.1:4871`, under `/app` |
+| Volume | `data` at `/data` (Docker names it `lumbung_data`) | `dashboard` at `/data` (`lumbung_dashboard`), plus `data` read-only at `/engine` |
+| Holds | `meta.db`, branch files, snapshots, trash, objects, `secrets/` | `dashboard.db`, `secrets/auth-secret` |
+| Health | `GET /health` | `GET /app/api/health` |
+
+| Setting | When you need it |
+|---|---|
+| None | To run on one machine. Every setting has a default. |
+| `LUMBUNG_DASHBOARD_URL`, `LUMBUNG_PUBLIC_ENGINE_URL` | Once people open it at a public address. See [Reverse proxy and TLS](/docs/self-hosting/reverse-proxy/#set-the-public-address-first). |
+| `LUMBUNG_CLIENT_IP_HEADER`, `LUMBUNG_TRUSTED_PROXIES`, on both services | Behind a proxy, or every client shares one login limit. |
+| `LUMBUNG_VERSION` | Optional. A build argument for what `/health` reports. |
+| `LUMBUNG_DASHBOARD_EXTRA_ORIGINS`, `LUMBUNG_AUTH_SECRET`, `LUMBUNG_SERVICE_TOKEN`, the limits | Optional. |
+
 ## What's in the engine image
 
 - `lumbungd` and the `lumbung` CLI, static binaries on a distroless base.
@@ -48,7 +65,7 @@ services:
 <!-- docs-test: skip runs inside the container -->
 ```sh
 docker compose exec engine lumbungd service-token     # the admin token
-docker compose exec engine lumbung --help             # the CLI, inside the container
+docker compose exec engine lumbung --help             # the CLI is in the image too; day to day, run it from the host as the Quickstart does
 docker compose logs -f engine                         # JSON logs
 docker compose exec engine lumbungd backup --to /backups --keep 14   # needs the mount in Backups
 ```
