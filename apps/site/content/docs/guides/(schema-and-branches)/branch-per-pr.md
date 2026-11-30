@@ -24,6 +24,8 @@ Give the preview deployment a token that reaches only that branch:
 lumbung token create --name preview-pr-42 --db app --branch pr-42 --access write --expires-in-days 14
 ```
 
+Point the preview at the branch with `branch` in `createClient` ([Connect from Next.js](/docs/guides/nextjs/)), or with the branch name in the [libSQL URL](/docs/guides/libsql/#branches-and-tokens).
+
 When the pull request merges, apply the same migrations to the default branch and delete the preview branch:
 
 ```sh
@@ -35,7 +37,7 @@ Branches never merge data back. Merging the pull request means running its migra
 
 ## In GitHub Actions
 
-Store a token with admin access to the database as a repository secret. Branch and token management need admin; queries need only write.
+Store a token with admin access to the database as a repository secret. Creating the branch and running migrations need only write, but deleting the branch when the pull request closes needs admin.
 
 ```yaml
 # .github/workflows/preview-db.yml
@@ -53,6 +55,9 @@ jobs:
       BRANCH: pr-${{ github.event.number }}
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
       - run: go install github.com/zakiego/lumbung/apps/engine/cmd/lumbung@latest
       - if: github.event.action != 'closed'
         run: |
