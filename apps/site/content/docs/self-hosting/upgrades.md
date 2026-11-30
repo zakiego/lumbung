@@ -46,13 +46,13 @@ The version that brings [workspaces](/docs/concepts/workspaces/) migrates `meta.
 
 The [changelog](/docs/changelog/) lists what behaves differently afterwards. Two things are worth checking in your own scripts: `POST /v1/tokens` without a target now makes a workspace token (instance tokens are made at `POST /v1/instance/tokens`), and `GET /v1/audit` is one workspace's log.
 
-To give an app or an agent a workspace of its own and move a database into it (here one called `notes`, made first so the sample runs):
+To give an app or an agent a workspace of its own and move a database into it (here one called `ledger`, made first so the sample runs, moved into a workspace called `billing`):
 
 ```sh
-lumbung db create notes
-lumbung workspace create agent
-(umask 077; lumbung token create --name agent --access admin --workspace agent > agent.token)
-lumbung db move notes --to agent --yes
+lumbung db create ledger
+lumbung workspace create billing
+(umask 077; lumbung token create --name billing --access admin --workspace billing > billing.token)
+lumbung db move ledger --to billing --yes
 ```
 
 - A move revokes every token that reached what moved, a grants token included, and moving it back doesn't bring them back. So make the workspace's token first, check it works, and switch the app to it right after the move. A workspace token made before the move reaches whatever is in the workspace later.

@@ -60,7 +60,7 @@ await db.query("SELECT count(*) AS n FROM users", [], { readOnly: true })
 
 // A schema migration: foreign keys are checked once at the end, so a table
 // rebuild doesn't fire ON DELETE CASCADE.
-await db.batch(["ALTER TABLE users ADD COLUMN bio TEXT"], { migration: true })
+await db.batch(["ALTER TABLE users ADD COLUMN timezone TEXT"], { migration: true })
 ```
 
 A `Result` has:

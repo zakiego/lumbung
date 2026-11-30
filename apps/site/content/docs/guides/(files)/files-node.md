@@ -17,6 +17,8 @@ lumbung bucket create photos
 lumbung token create --name my-app --bucket photos --access write --access-key --json > token.json
 ```
 
+If you already made `photos` on another page, the first line answers `name_taken`. Go on with the next one.
+
 ## Upload and download
 
 ```ts

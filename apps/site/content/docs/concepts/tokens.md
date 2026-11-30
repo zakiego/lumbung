@@ -113,6 +113,8 @@ lumbung bucket create photos
 lumbung token create --name uploads --bucket photos --access write --access-key
 ```
 
+If you already made `photos` on another page, the first line answers `name_taken`. Go on with the next one.
+
 The access key id is `LMB` followed by the token's id in capitals. The key has the token's scope (or its bucket grants), access, expiry and rate limit, and revoking the token ends the key and every presigned URL it signed. Lumbung needs the secret to check signatures, so unlike tokens it is stored, encrypted with a key kept in `secrets/access-key-encryption-key` in the data folder. A copy of `meta.db` alone doesn't reveal any secret.
 
 ## Expiry and limits
