@@ -13,7 +13,7 @@ What to watch on a running instance: health, per-branch stats, the audit log, th
 curl -s http://127.0.0.1:4870/health
 ```
 
-Point your uptime checker at it. Under Docker, the image's health check uses the same endpoint.
+Point your uptime checker at it. Under Docker, the image's health check uses the same endpoint. The dashboard has its own check at `/app/api/health`.
 
 ## Branch stats
 
@@ -40,6 +40,22 @@ An instance admin reads every workspace's entries, and the actions that belong t
 
 lumbungd writes JSON lines to standard error. Errors carry the request id that clients also get in `X-Request-Id` and in every error body, so a user's report leads straight to the log line.
 
+A normal start logs `lumbungd starting` and then `lumbungd listening` with the address. An older binary on a newer `meta.db` logs `refusing to serve`.
+
+Docker keeps container logs in files that grow without a limit unless you cap them. Add a `logging` block to each service in your override file:
+
+```yaml
+# compose.override.yaml
+services:
+  engine:
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
+```
+
 ## Disk
 
 The engine refuses to create databases, branches, snapshots and imports when the disk has less than `LUMBUNG_MIN_FREE_DISK` (2 GiB) free, and stops writes past `LUMBUNG_MAX_INSTANCE_BYTES`. Alert on free disk well above that threshold.
+
+Also alert when the newest folder in your backups is more than a day old. Nothing else tells you the nightly stopped.

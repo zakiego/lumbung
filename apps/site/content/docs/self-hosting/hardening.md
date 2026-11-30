@@ -20,8 +20,8 @@ Lumbung's [security model](/docs/concepts/security-model/) keeps databases apart
 ## Host
 
 - Run as an unprivileged user. The Docker image runs as uid 65532 on a distroless base with no shell.
-- Give the container a memory limit (`mem_limit`) and keep `LUMBUNG_CONN_MAX_MEMORY` low enough that the readers and writers of your busiest branches fit inside it.
-- Keep the data folder on a local disk with room to spare, and set `LUMBUNG_MAX_INSTANCE_BYTES` below the disk's size.
+- Give the container a memory limit (`mem_limit`) and keep `LUMBUNG_CONN_MAX_MEMORY` low enough that the readers and writers of your busiest branches fit inside it. A busy branch can hold one writer and four readers, so up to 640 MiB at the defaults.
+- Keep the data folder on a local disk with room to spare, and set `LUMBUNG_MAX_INSTANCE_BYTES` and `LUMBUNG_MAX_OBJECT_STORAGE_BYTES` so that together they stay below the disk's size, with room for snapshots and backups.
 
 ## Data
 
