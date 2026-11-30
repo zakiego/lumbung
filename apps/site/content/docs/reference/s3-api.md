@@ -85,6 +85,7 @@ Errors are XML with an S3 code, and every response has `x-amz-request-id` (the s
 |---|---|---|
 | `AccessDenied` | 403 | The token's scope or access doesn't allow it, an unsigned `x-amz-*` header, an expired URL, or no credentials on a private (or missing) bucket |
 | `InvalidAccessKeyId` | 403 | No such access key, or its token is revoked or expired |
+| `InvalidToken` | 403 | A bearer token that is mistyped, revoked or expired |
 | `SignatureDoesNotMatch` | 403 | Wrong secret, or the request changed after signing (including a chunk) |
 | `RequestTimeTooSkewed` | 403 | The request time is more than 15 minutes off |
 | `AuthorizationHeaderMalformed`, `AuthorizationQueryParametersError` | 400 | The signature can't be read |
@@ -105,8 +106,10 @@ Errors are XML with an S3 code, and every response has `x-amz-request-id` (the s
 | `MissingContentLength` | 411 | An upload without a length |
 | `InvalidRange` | 416 | The range starts past the end |
 | `PreconditionFailed` | 412 | A condition doesn't hold |
-| `TooManyBuckets` | 400 | The instance has `LUMBUNG_MAX_BUCKETS` buckets |
+| `TooManyBuckets` | 400 | The instance or the workspace has the most buckets allowed, or the bucket already has 1,000 multipart uploads in progress |
 | `SlowDown` | 503 | Rate limited; `Retry-After` says when to try again |
+| `ServiceUnavailable` | 503 | The engine is busy or can't serve; try again |
+| `MethodNotAllowed` | 405 | No operation for that method and path |
 | `NotImplemented` | 501 | An operation from the list above that isn't supported |
 | `InternalError` | 500 | Something failed inside the engine; the log has the request id |
 

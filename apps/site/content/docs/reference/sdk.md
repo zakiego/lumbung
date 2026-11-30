@@ -88,7 +88,7 @@ Integers travel as decimal strings, so a `bigint` keeps every bit. A whole JS nu
 
 ## Errors
 
-Every failure is a `LumbungError` with a stable `code` (also a success response whose body isn't valid JSON, as `invalid_response`) from the [error codes](/docs/reference/error-codes/), the HTTP `status`, SQLite's message in `detail`, and the `requestId` to find it in the server log. Network failures have code `network_error` and status 0.
+Every failed request is a `LumbungError` with a stable `code` from the [error codes](/docs/reference/error-codes/), the HTTP `status`, SQLite's message in `detail`, and the `requestId` to find it in the engine's log. Three codes are the SDK's own: `network_error` (status 0), `invalid_response` (a success whose body isn't JSON) and `http_error` (an error whose body isn't JSON, usually a proxy's page). Bad arguments throw a `TypeError` or a `RangeError` before any request is sent.
 
 <!-- docs-test: continue -->
 ```ts
@@ -227,7 +227,7 @@ console.log(page.objects.map((o) => o.key), page.prefixes)
 |---|---|
 | `put(key, body, options?)` | Uploads a string, `Uint8Array`, `ArrayBuffer`, `Blob` or `ReadableStream` (with `contentLength`). Options: `contentType`, `cacheControl`, `contentDisposition`, `contentEncoding`, `contentLanguage`, `metadata`. Returns the object's record. |
 | `get(key, { range? })` | Downloads. `range` is `{ start, end? }`, `{ suffix }` or a raw `Range` value. Returns `size`, `totalSize`, `etag`, `contentType`, `lastModified`, `metadata`, `text()`, `bytes()` and the raw `response` for streaming. |
-| `head(key)` | The object's record, or `null` when there's none. |
+| `head(key)` | The object's record, or `null` when there's no such object or no such bucket. |
 | `delete(key)` | Deletes. A key that doesn't exist is fine. |
 | `list({ prefix?, delimiter?, limit?, cursor? })` | `{ objects, prefixes, nextCursor }`, in key order. |
 | `copy({ fromKey, key, fromBucket?, contentType?, metadata? })` | Copies into this bucket. With `contentType`, the copy gets new metadata instead of the source's. |

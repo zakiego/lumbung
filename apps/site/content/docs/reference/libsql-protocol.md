@@ -65,7 +65,8 @@ An open transaction ends:
 
 - at `COMMIT`, `ROLLBACK` or `close`;
 - when the stream goes idle: it's rolled back and the next request gets `invalid_baton`;
-- when it passes `LUMBUNG_LIBSQL_TX_TIMEOUT` (60 s), even in the middle of a statement, which is interrupted; when SQLite rolls it back after an error (the statement timeout, a full branch); or when a statement that changed rows fails with `result_too_large`: later statements get `transaction_aborted` until `ROLLBACK`. A read past the caps fails alone;
+- when it passes `LUMBUNG_LIBSQL_TX_TIMEOUT` (60 s): a statement running at that moment is interrupted, the rest of that pipeline gets `transaction_aborted`, and the stream is closed, so the next request gets `invalid_baton`;
+- when SQLite rolls it back after an error (the statement timeout, a full branch), or a statement that changed rows fails with `result_too_large`: later statements get `transaction_aborted` until `ROLLBACK`. A read past the caps fails alone;
 - when the branch is reset, deleted or imported into, or the engine shuts down: it's rolled back first.
 
 `PRAGMA foreign_keys = OFF` outside a transaction applies to the next one, as the client's `migrate()` expects: foreign keys are off for it, and every foreign key is checked once before COMMIT. `PRAGMA foreign_keys = ON` clears it. While it's set, writes outside a transaction are refused with `bad_request`: wrap a table rebuild in `BEGIN` and `COMMIT`.

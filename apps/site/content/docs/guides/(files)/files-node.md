@@ -79,6 +79,8 @@ await photos.delete("archive/hello.txt")
 console.log(await photos.head("archive/hello.txt"))   // null
 ```
 
+`head` returns the object's record, or `null` when there's no such object or no such bucket.
+
 ## Share a file
 
 A presigned URL lets anyone download (or upload) one object until it expires, without a token. It is signed with the token's access key:

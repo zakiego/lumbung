@@ -77,7 +77,7 @@ To name a workspace, put `/v1/workspaces/<workspace>` in front. The name or the 
 - An instance token uses these to work inside a workspace.
 - The CLI's `--workspace` flag (or `LUMBUNG_WORKSPACE`) and the SDK's `workspace` option add the prefix for you.
 - `lumbung login --workspace` saves it in the profile, where it goes with the saved token only: a command run with another `--token` doesn't inherit it.
-- Before a delete or a move, the CLI's prompt names the workspace it acts in.
+- Before a delete or a move, the CLI's prompt names the workspace when you named one with `--workspace`, `LUMBUNG_WORKSPACE` or the profile.
 - A public link to a bucket outside the default workspace uses the S3 one.
 - A workspace token may use them for its own workspace, where they mean the same as the short URL. For any other workspace it gets `workspace_not_found`, the answer a workspace that doesn't exist gets.
 

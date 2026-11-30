@@ -8,7 +8,7 @@ Every error has a stable `code` (see [Error codes](/docs/reference/error-codes/)
 | You see | It means | Do this |
 |---|---|---|
 | `unauthorized` | The token is missing, mistyped, revoked or expired. | Check `Authorization: Bearer <token>`. `lumbung token list` shows expiry and last use. |
-| `rate_limited` | Too many requests for this token, too many failed logins from this address, or more than 16 `wait` calls held open on one token. | Wait for `Retry-After`. Behind a proxy, set `LUMBUNG_CLIENT_IP_HEADER` so clients don't share one limit. |
+| `rate_limited` | Too many requests for this token, too many failed logins from this address, or more than 16 `wait` calls held open on one token. | Wait for `Retry-After`. Behind a proxy, set `LUMBUNG_CLIENT_IP_HEADER` and add the proxy to `LUMBUNG_TRUSTED_PROXIES`, so clients don't share one limit. |
 | `forbidden` | The token is valid but its scope doesn't cover this. | Use a token with more access, or a database token instead of a branch token. See [Tokens and scopes](/docs/concepts/tokens/). |
 | `database_not_found` for a database that exists | The token is scoped to another database; other databases look like they don't exist. | Use a token for this database. |
 | `read_only` | A read token, or `read_only: true`, tried to write. | Use a write token. |

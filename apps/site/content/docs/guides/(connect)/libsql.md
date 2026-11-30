@@ -66,9 +66,9 @@ try {
 Things to know:
 
 - A `"write"` or `"deferred"` transaction takes the branch's writer at its first statement. There's one writer per branch, so other writes (from this client, other clients, REST or MCP) wait until you commit or roll back. Reads don't wait.
-- A transaction open longer than `LUMBUNG_LIBSQL_TX_TIMEOUT` (60 s), or idle longer than `LUMBUNG_LIBSQL_STREAM_IDLE_TIMEOUT` (10 s), is rolled back. The next call fails with `invalid_baton`.
+- A transaction open longer than `LUMBUNG_LIBSQL_TX_TIMEOUT` (60 s), or idle longer than `LUMBUNG_LIBSQL_STREAM_IDLE_TIMEOUT` (10 s), is rolled back. The next call fails with `invalid_baton` (the stream is gone; start a new transaction).
 - A `"read"` transaction, and any transaction from a read token, runs on a read-only connection.
-- If the transaction ends without you asking (the transaction timeout, the statement timeout on a write, a full branch, or a write whose result passes the caps), later statements fail with `transaction_aborted` until you roll back, so nothing runs outside the transaction you think you have.
+- If the transaction ends without you asking (the statement timeout on a write, a full branch, or a write whose result passes the caps), later statements fail with `transaction_aborted` until you roll back, so nothing runs outside the transaction you think you have.
 
 ## Errors
 
