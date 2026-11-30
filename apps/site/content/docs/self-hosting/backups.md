@@ -51,7 +51,7 @@ A backup on the same disk doesn't survive the disk. Copy each new backup somewhe
 ```sh
 mkdir -p dashboard-backups
 docker compose stop dashboard
-docker compose cp dashboard:/data ./dashboard-backups/$(date +%F)
+docker compose cp dashboard:/data ./dashboard-backups/$(date +%F-%H%M)
 docker compose start dashboard
 ```
 
@@ -76,12 +76,12 @@ Clone the repository, copy your engine backups into `./backups` and your dashboa
    docker compose run --rm -v "$PWD/backups:/backups:ro" engine restore --from /backups --to /data
    ```
 
-3. Put the dashboard's files back. Its image has no shell, so a small helper image does the copy. Use the name of your copy's folder in place of `2026-11-30`:
+3. Put the dashboard's files back. Its image has no shell, so a small helper image does the copy. Use the name of your copy's folder in place of `2026-11-30-0330`:
 
    <!-- docs-test: skip needs Docker Compose -->
    ```sh
    docker compose create dashboard
-   docker run --rm -v lumbung_dashboard:/data -v "$PWD/dashboard-backups/2026-11-30:/src:ro" alpine \
+   docker run --rm -v lumbung_dashboard:/data -v "$PWD/dashboard-backups/2026-11-30-0330:/src:ro" alpine \
      sh -c 'cp -a /src/. /data/ && chown -R 65532:65532 /data'
    ```
 
