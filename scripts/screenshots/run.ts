@@ -59,9 +59,13 @@ function cleanup(): Promise<void> {
 }
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
-    void cleanup().then(() => process.exit(130))
+    void cleanup().then(() => process.exit(signal === "SIGINT" ? 130 : 143))
   })
 }
+
+// The seed and the capture are back-to-back spawnSync calls, so a signal
+// handler only runs when the event loop gets a turn. Await this between steps.
+const tick = () => new Promise<void>((r) => setImmediate(r))
 
 function log(line: string) {
   console.log(line)
@@ -201,6 +205,8 @@ async function main() {
   if (spawnSync("agent-browser", ["--version"]).status !== 0) {
     throw new Error("agent-browser isn't on PATH. Install it, then run pnpm screenshots again.")
   }
+  // A run that was killed can leave its browser session open.
+  spawnSync("agent-browser", ["--session", SESSION, "close"])
 
   const T = realpathSync(mkdtempSync(join(tmpdir(), "lumbung-shots-")))
   if (!relative(root, T).startsWith("..")) throw new Error(`temp dir ${T} is inside the repo`)
@@ -219,7 +225,7 @@ async function main() {
   // Engine, with only the environment it needs.
   const enginePort = await freePort()
   const engineURL = `http://127.0.0.1:${enginePort}`
-  const base = { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? T }
+  const base = { PATH: process.env.PATH ?? "", HOME: T }
   const engine = start("lumbungd", join(T, "bin/lumbungd"), [], T, {
     ...base,
     LUMBUNG_DATA_DIR: join(T, "engine"),
@@ -271,9 +277,11 @@ async function main() {
   sql("analytics", "CREATE TABLE events (id INTEGER PRIMARY KEY, name TEXT NOT NULL, at TEXT NOT NULL DEFAULT (datetime('now')))")
   sql("analytics", "INSERT INTO events (name) VALUES ('signup'), ('login'), ('note_created'), ('note_created'), ('logout')")
   cli("db", "create", "blog")
+  await tick()
   for (let i = 0; i < 30; i++) sql("app", i % 3 === 0 ? "SELECT count(*) FROM notes" : "SELECT id, email, name FROM users")
   fails("app", "SELECT * FROM missing_table")
   fails("app", "SELECT * FROM comments")
+  await tick()
 
   cli("branch", "create", "try-name-index", "--db", "app")
   run(join(T, "bin/lumbung"), ["query", "--db", "app", "--branch", "try-name-index", "CREATE INDEX users_name ON users(name)"], { env: cliEnv })
@@ -289,6 +297,7 @@ async function main() {
     body: JSON.stringify({ every_minutes: 360, keep_count: 28, keep_days: 7 }),
   })
   if (!sched.ok) throw new Error(`snapshot schedule: ${sched.status} ${await sched.text()}`)
+  await tick()
 
   cli("bucket", "create", "photos")
   cli("bucket", "create", "exports")
@@ -302,12 +311,14 @@ async function main() {
     cli("object", "put", join(files, `${name}.png`), `photos/avatars/${name}.png`)
   }
   cli("object", "put", join(files, "users.csv"), "exports/users.csv")
+  await tick()
 
   // Token secrets are printed once; they go nowhere.
   cli("token", "create", "--name", "my-app", "--db", "app", "--access", "write")
   cli("token", "create", "--name", "agent-read", "--db", "app", "--access", "read", "--expires-in-days", "30")
   cli("token", "create", "--name", "uploads", "--bucket", "photos", "--access", "write", "--access-key")
   cli("workspace", "create", "staging")
+  await tick()
   log("seeded the demo data")
 
   // Capture.
@@ -315,7 +326,12 @@ async function main() {
   cleanups.push(() => void spawnSync("agent-browser", ["--session", SESSION, "close"]))
   browser("set", "viewport", "1280", "800", SCALE)
 
-  if (wanted.has("setup")) for (const theme of THEMES) shoot(`${dashURL}/app/setup`, "setup", theme, "Create owner")
+  if (wanted.has("setup")) {
+    for (const theme of THEMES) {
+      shoot(`${dashURL}/app/setup`, "setup", theme, "Create owner")
+      await tick()
+    }
+  }
 
   const password = randomBytes(18).toString("base64url")
   browser("open", `${dashURL}/app/setup`)
@@ -329,7 +345,10 @@ async function main() {
   const ws = `${dashURL}/app/w/default`
   for (const [file, path, text, before] of shots) {
     if (!wanted.has(file)) continue
-    for (const theme of THEMES) shoot(`${ws}${path}`, file, theme, text, before)
+    for (const theme of THEMES) {
+      shoot(`${ws}${path}`, file, theme, text, before)
+      await tick()
+    }
   }
 
   // Sizes.
