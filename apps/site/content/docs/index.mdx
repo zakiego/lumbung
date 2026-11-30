@@ -3,6 +3,10 @@ title: What is Lumbung
 description: A self-hosted server for many SQLite databases, each with branches.
 ---
 
+<Callout type="info" title="Experimental">
+  Lumbung is still early. Things may change between releases, so keep a backup of anything you care about.
+</Callout>
+
 Lumbung is a server you run yourself that holds many SQLite databases. Each database has branches: full copies you can change without touching the one your app uses.
 
 SQLite is a file on one machine. Lumbung puts a server in front of many such files, so an app on another machine, a CI job or an AI agent can reach a database over HTTP with a token, and so you can copy, compare and restore a database while it keeps serving.

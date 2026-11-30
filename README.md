@@ -4,6 +4,9 @@ Self-hosted SQLite databases with branches. One server holds many databases, and
 
 [Website](https://lumbung.zakiego.com) · [Docs](https://lumbung.zakiego.com/docs) · [Changelog](https://lumbung.zakiego.com/docs/changelog)
 
+> [!NOTE]
+> Lumbung is experimental and still early. Things may change between releases, so keep a backup of anything you care about.
+
 ![The Lumbung dashboard: a workspace with three databases](apps/site/public/docs/screenshots/overview-light.png)
 
 ## Features
