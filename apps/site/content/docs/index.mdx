@@ -16,6 +16,8 @@ The files stay plain SQLite: you can download any branch as a SQLite file, or [i
 ![The Lumbung dashboard: a workspace with three databases, their size, requests and errors](/docs/screenshots/overview-light.png)
 ![The Lumbung dashboard: a workspace with three databases, their size, requests and errors](/docs/screenshots/overview-dark.png)
 
+New here? The [Quickstart](/docs/quickstart/) gets you to a first query and a first branch.
+
 ## Use it when
 
 - You run several small apps and want their databases and files in one place, on a machine you control.
@@ -37,9 +39,9 @@ The dashboard, your apps and agents, and the CLI all reach the engine, `lumbungd
 
 You reach every database through:
 
-- an [HTTP API](/docs/reference/rest-api/) under `/v1`
+- the [REST API](/docs/reference/rest-api/) under `/v1`
 - the `@lumbung/client` [SDK](/docs/reference/sdk/) for TypeScript
-- the [libSQL protocol](/docs/guides/libsql/), for `@libsql/client` and Drizzle
+- the [libSQL protocol](/docs/guides/libsql/), so `@libsql/client` and Drizzle's libsql driver work as they are
 - the `lumbung` [CLI](/docs/reference/cli/)
 - an [MCP endpoint](/docs/guides/ai-agents/) at `/mcp` for AI agents
 - a [web dashboard](/docs/guides/dashboard/)
@@ -55,8 +57,11 @@ Files go in [buckets](/docs/concepts/buckets/), with an [S3-compatible API](/doc
 | [Database](/docs/concepts/databases/) | A named SQLite database with one or more branches. |
 | [Branch](/docs/concepts/branches/) | A full copy of a database. The default branch, `main` at first, is the one a request reaches when it names none. |
 | [Snapshot](/docs/concepts/snapshots/) | A copy of one branch at one moment, restored as a new branch. |
-| [Bucket](/docs/concepts/buckets/) | A folder of files (objects) with an S3-compatible API. |
+| [Bucket](/docs/concepts/buckets/) | A named container of files, called objects, with an S3-compatible API. |
 | [Token](/docs/concepts/tokens/) | What a request shows to get in. It has a scope (what it reaches) and an access level (`read`, `write` or `admin`). |
 | [Service token](/docs/concepts/tokens/#the-service-token) | The admin token the engine creates on first start. The dashboard uses it, and you use it to log in the first time. |
+| S3 | The file storage API most tools already speak. |
+| libSQL | A wire protocol for SQLite that `@libsql/client` and Drizzle speak. |
+| MCP | The protocol AI agents use to call tools. |
 
 Next: the [Quickstart](/docs/quickstart/) gets you to a first query and a first branch.
