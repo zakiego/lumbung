@@ -81,6 +81,16 @@ Records whose files were deleted since the backup are dropped by the restore. To
    docker compose up -d
    ```
 
+If the older dashboard won't start on the database the newer one changed, put back the copy of its volume you took before upgrading. People, invites and passkeys added since that copy are lost. Remove the dashboard and its volume, then follow step 3 of [Restore on a new machine](/docs/self-hosting/backups/#restore-on-a-new-machine), which creates the volume again and copies the folder in:
+
+<!-- docs-test: skip needs Docker Compose -->
+```sh
+docker compose rm -sf dashboard
+docker volume rm lumbung_dashboard
+```
+
+Then `docker compose up -d` again.
+
 Don't copy `meta.db` over by hand: a leftover `meta.db-wal` from the newer version would be replayed onto the old file.
 
 When you upgrade again, run `git switch main` first. The checkout in step 2 left the repository on no branch.
