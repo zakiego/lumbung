@@ -68,7 +68,14 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
 
 // The seed and the capture are back-to-back spawnSync calls, so a signal
 // handler only runs when the event loop gets a turn. Await this between steps.
-const tick = () => new Promise<void>((r) => setImmediate(r))
+// Once cleanup has started it never resolves, so no step runs after the
+// browser is closed and process.exit ends the run.
+const tick = () =>
+  new Promise<void>((r) =>
+    setImmediate(() => {
+      if (!cleaning) r()
+    }),
+  )
 
 function log(line: string) {
   console.log(line)
