@@ -14,8 +14,10 @@
 //   SHOTS=connect,bucket       retake only these shots (default all); the seed
 //                              and the owner setup still run
 //
-// Never in frame: the service token, a token or access key secret, an invite
-// link or a real hostname. The script only opens list pages.
+// Never in a saved frame: the service token, a token or access key secret, an
+// invite link or a real hostname. A secret may be on screen while a shot is set
+// up. The token-created shot swaps the real token for a made-up one and checks
+// the swap before the capture.
 import { spawn, spawnSync, type ChildProcess } from "node:child_process"
 import { randomBytes } from "node:crypto"
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs"
@@ -32,6 +34,7 @@ const SESSION = "lumbung-docs-shots"
 const SCALE = process.env.SCREENSHOT_SCALE ?? "2"
 const MAX_BYTES = 300 * 1024
 const THEMES = ["light", "dark"] as const
+const FAKE_TOKEN = "lmb_tokEXAMPLE0000000000_EXAMPLEEXAMPLEEXAMPLEEXAMPLE"
 
 // A 16x16 solid PNG per color, for the avatars in the photos bucket.
 const PNG = {
@@ -134,6 +137,8 @@ function browser(...args: string[]): string {
 
 function shoot(url: string, file: string, theme: string, waitText: string, before?: () => void) {
   try {
+    // A step before a shot may change the viewport; every shot starts from the default.
+    browser("set", "viewport", "1280", "800", SCALE)
     browser("open", url)
     browser("storage", "local", "set", "lumbung.theme", theme)
     browser("reload")
@@ -187,6 +192,42 @@ const shots: [string, string, string, (() => void)?][] = [
   ["snapshots", "/db/app/snapshots", "before cleanup"],
   ["bucket", "/buckets/photos", "avatars"],
   ["tokens", "/tokens", "agent-read"],
+  // The rows below create things or open dialogs, so they come after the
+  // rows whose frames they would change.
+  ["connect", "/db/app/connect", "libSQL URL"],
+  [
+    "token-created",
+    "/tokens",
+    "agent-read",
+    () => {
+      browser("find", "role", "button", "click", "--name", "New token", "--exact")
+      browser("find", "placeholder", "ci-deploy", "fill", "my-agent")
+      // Reaches: the app database, not the whole workspace.
+      browser("find", "first", "[role=dialog] [role=combobox]", "click")
+      browser("find", "role", "option", "click", "--name", "app", "--exact")
+      browser("find", "role", "button", "click", "--name", "Create token", "--exact")
+      browser("wait", "--text", "my-agent is ready")
+      // Never a real token in a saved frame: swap it for a made-up one, then prove the swap.
+      browser("eval", `document.querySelectorAll('[data-agent-hidden] code').forEach((c) => { c.textContent = ${JSON.stringify(FAKE_TOKEN)} })`)
+      browser(
+        "wait",
+        "--fn",
+        `(() => { const c = [...document.querySelectorAll('[data-agent-hidden] code')]; return c.length > 0 && c.every((e) => e.textContent === ${JSON.stringify(FAKE_TOKEN)}) })()`,
+      )
+    },
+  ],
+  ["workspace-settings", "/settings", "Save limits"],
+  [
+    "bucket-connect",
+    "/buckets/photos/connect",
+    "S3 endpoint",
+    () => {
+      // Every S3 client snippet runs past 800 px, so this frame is taller.
+      browser("set", "viewport", "1280", "920", SCALE)
+      browser("find", "role", "tab", "click", "--name", "AWS SDK", "--exact")
+      browser("wait", "--text", "forcePathStyle")
+    },
+  ],
 ]
 
 // SHOTS=a,b retakes only those; `setup` is the owner setup form.
@@ -310,6 +351,7 @@ async function main() {
     writeFileSync(join(files, `${name}.png`), Buffer.from(b64, "base64"))
     cli("object", "put", join(files, `${name}.png`), `photos/avatars/${name}.png`)
   }
+  cli("object", "put", join(files, "ana.png"), "photos/cover.png")
   cli("object", "put", join(files, "users.csv"), "exports/users.csv")
   await tick()
 
@@ -318,6 +360,8 @@ async function main() {
   cli("token", "create", "--name", "agent-read", "--db", "app", "--access", "read", "--expires-in-days", "30")
   cli("token", "create", "--name", "uploads", "--bucket", "photos", "--access", "write", "--access-key")
   cli("workspace", "create", "staging")
+  // Usage reads "3 of 20" only when the workspace has limits of its own.
+  cli("workspace", "update", "default", "--max-databases", "20", "--max-buckets", "10", "--max-database-bytes", "1GiB", "--max-object-bytes", "5GiB")
   await tick()
   log("seeded the demo data")
 
