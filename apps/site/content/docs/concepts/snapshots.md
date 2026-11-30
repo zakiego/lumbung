@@ -5,6 +5,8 @@ description: Point-in-time copies of a branch, taken by hand or on a schedule, a
 
 A snapshot is a copy of one branch at one moment, kept as its own file. Taking one doesn't block writers.
 
+A snapshot lives in the data folder next to the branch, so it's an undo, not a backup. `lumbungd backup` doesn't copy snapshots. See [Back up and restore](/docs/guides/backup-restore/).
+
 ```sh
 lumbung snapshot create --db app --label "before cleanup"
 lumbung snapshot list --db app

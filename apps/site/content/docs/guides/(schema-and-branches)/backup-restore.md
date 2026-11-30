@@ -3,10 +3,18 @@ title: Back up and restore
 description: Snapshots for undo inside Lumbung, and lumbungd backup for copies outside it.
 ---
 
-There are two tools, for two jobs:
+There are two tools, for two jobs.
 
-- **Snapshots** live inside Lumbung, next to your data. They are for undo: take one before a risky change, restore it as a new branch if the change goes wrong.
-- **Backups** with `lumbungd backup` are copies of the data folder you keep somewhere else, for when the disk or the machine fails.
+Snapshots live inside Lumbung, next to your data. They are for undo: take one before a risky change, and restore it as a new branch if the change goes wrong.
+
+Backups made with `lumbungd backup` are copies of the data folder you keep somewhere else, for when the disk or the machine fails.
+
+| What you lost | Where it is | Command |
+|---|---|---|
+| A bad change | A snapshot | `lumbung snapshot restore` |
+| A deleted database | The trash | `lumbung db restore` |
+| A deleted workspace | The trash | `lumbung workspace restore` |
+| The disk or the machine | A backup | `lumbungd restore` |
 
 ## Snapshots
 
@@ -30,6 +38,8 @@ The default branch is now `before-cleanup`. `main` is still there as an ordinary
 Restoring never overwrites a branch. Set a schedule to take snapshots automatically; see [Snapshots](/docs/concepts/snapshots/#schedules).
 
 ## Backups
+
+A backup holds branches and objects, not snapshots.
 
 `lumbungd backup` copies `meta.db`, each database's default branch and every object in your [buckets](/docs/concepts/buckets/) into a new timestamped folder, while the engine keeps running. Each SQLite file is copied with SQLite's online backup, so every copy holds whole transactions, and a `manifest.json` lists every file with its SHA-256.
 
