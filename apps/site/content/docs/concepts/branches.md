@@ -45,13 +45,15 @@ A branch can start from:
 |---|---|---|
 | Rename | Changes the name. The id stays. | The dashboard, `PATCH` on the branch, or the SDK's `branches.update`. The CLI has no command for it. |
 | Reset | Copies what the branch was made from again (its parent branch, or the snapshot it was restored from), throwing away the branch's changes. Fails with `parent_gone` if that branch or snapshot was deleted. | `lumbung branch reset` |
-| Promote | Makes the branch the database's default. The old default stays as an ordinary branch and keeps its own protection setting (`main` starts protected). | `lumbung branch promote` |
+| Promote | Makes the branch the database's default, protects it and clears its expiry. The old default stays as an ordinary branch and keeps its own protection setting (`main` starts protected). | `lumbung branch promote` |
 | Delete | Removes the branch and its file. | `lumbung branch delete` |
 | Schema diff | Compares tables, columns, indexes, views and triggers with another branch. | `lumbung branch diff` |
 
+A request that names no branch moves to the new default at once. A client that names a branch, such as a libSQL URL ending in `/main/`, keeps reading that branch. A branch that was once the default stays protected: turn that off in the dashboard, or with `PATCH` on the branch and `{"protected": false}`, before you delete it.
+
 ## Waiting for maintenance
 
-Reset, delete, promote and import replace or remove the branch's file, so they wait for requests already running on the branch to finish. While one waits, new requests on that branch queue behind it for at most a few seconds at a time, then go through, so a long download can't take the branch offline. If the requests don't finish within two minutes, the operation fails with `busy` and nothing changes.
+Reset, delete and import replace or remove the branch's file, and promote changes which branch is the default, so all four wait for requests already running on the branch to finish. While one waits, new requests on that branch queue behind it for at most a few seconds at a time, then go through, so a long download can't take the branch offline. If the requests don't finish within two minutes, the operation fails with `busy` and nothing changes.
 
 ## Protected branches
 
