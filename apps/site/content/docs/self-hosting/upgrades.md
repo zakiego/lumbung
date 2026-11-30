@@ -14,7 +14,7 @@ description: How lumbungd migrates meta.db, how to upgrade safely, and what a ro
    docker compose exec -T engine lumbungd backup --to /data/backups --meta-only
    ```
 
-   This copy is for rolling back, not for surviving a lost disk, so it can sit in the data volume. If you mounted a backups folder (see [Backups](/docs/self-hosting/backups/)), use `/backups` in both commands.
+   This copy is for rolling back, not for surviving a lost disk, so it can sit in the data volume. It holds the service token, so keep it as private as the data folder. If you mounted a backups folder (see [Backups](/docs/self-hosting/backups/)), use `/backups` in both commands.
 
 2. Note the commit you're on, to come back to it. Then pull the new version and rebuild:
 

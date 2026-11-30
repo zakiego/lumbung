@@ -17,18 +17,27 @@ services:
       - ./backups:/backups
 ```
 
+Make the folder, give it to the user the image runs as, and recreate the engine so it gets the mount. Without the `chown`, Docker makes the folder as root and the backup fails with `permission denied`:
+
+<!-- docs-test: skip needs Docker Compose -->
+```sh
+mkdir -p backups
+sudo chown 65532:65532 backups    # the user the image runs as
+docker compose up -d              # recreates the engine with the mount
+```
+
 <!-- docs-test: skip runs inside the container -->
 ```sh
 docker compose exec -T engine lumbungd backup --to /backups --keep 14
 ```
 
-Run that from cron on the host, for example at 03:00:
+Run that from cron on the host, in the folder you cloned into (here `/srv/lumbung`), for example at 03:00:
 
 ```text
 0 3 * * * cd /srv/lumbung && docker compose exec -T engine lumbungd backup --to /backups --keep 14 >> /var/log/lumbung-backup.log 2>&1
 ```
 
-The host folder must be writable by uid 65532, the user the image runs as.
+This copies each database's default branch and every object. Other branches are left out unless you add `--all-branches`. Snapshots and databases in the trash are never in a backup, so a restored instance has neither.
 
 ## Off the machine
 
@@ -36,7 +45,7 @@ A backup on the same disk doesn't survive the disk. Copy each new backup somewhe
 
 ## The dashboard's data
 
-`lumbungd backup` covers the engine. People, their roles, invites and passkeys live in the dashboard's own volume, in `dashboard.db`. Copy it with the dashboard stopped, so the file is whole. The engine keeps serving:
+`lumbungd backup` covers the engine. People, their roles, invites and passkeys live in the dashboard's own volume: `dashboard.db`, and `secrets/auth-secret`, the key that signs sessions. Keep the copy as private as the engine's backups. If you set `LUMBUNG_AUTH_SECRET`, the key isn't in the volume: keep it with your other secrets. Copy the volume with the dashboard stopped, so `dashboard.db` is whole. The engine keeps serving:
 
 <!-- docs-test: skip needs Docker Compose -->
 ```sh
@@ -93,7 +102,7 @@ To restore over an instance that already ran, stop it and remove its volumes fir
 lumbungd backup --to ./backups --meta-only
 ```
 
-copies only `meta.db`, in a second. `meta.db` changes shape when a new version migrates it; a copy lets you roll back. See [Upgrades](/docs/self-hosting/upgrades/).
+copies `meta.db` and the service token, in a second. `meta.db` changes shape when a new version migrates it; a copy lets you roll back. See [Upgrades](/docs/self-hosting/upgrades/).
 
 ## Test a restore
 
