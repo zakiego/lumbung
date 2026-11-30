@@ -44,10 +44,10 @@ With Drizzle, use `@lumbung/client/drizzle`; see [Use with Drizzle](/docs/guides
 <!-- docs-test: continue -->
 ```ts
 // Positional parameters
-await db.query("INSERT INTO users (email) VALUES (?)", ["budi@example.com"])
+await db.query("INSERT INTO users (email) VALUES (?)", ["fajar@example.com"])
 
 // Named parameters (:name, @name or $name)
-await db.query("SELECT * FROM users WHERE email = :email", { email: "budi@example.com" })
+await db.query("SELECT * FROM users WHERE email = :email", { email: "fajar@example.com" })
 
 // One transaction: all or nothing
 await db.batch([
@@ -95,7 +95,7 @@ Every failed request is a `LumbungError` with a stable `code` from the [error co
 import { LumbungError } from "@lumbung/client"
 
 try {
-  await db.query("INSERT INTO users (email) VALUES (?)", ["budi@example.com"])
+  await db.query("INSERT INTO users (email) VALUES (?)", ["fajar@example.com"])
 } catch (err) {
   if (err instanceof LumbungError && err.code === "constraint_violation") {
     // already there
