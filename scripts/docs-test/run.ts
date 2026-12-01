@@ -107,6 +107,8 @@ function pagesUnder(dir: string): string[] {
 function build(): string {
   const bin = process.env.LUMBUNG_BIN_DIR ?? mkdtempSync(join(tmpdir(), "lumbung-docs-bin-"))
   if (!process.env.LUMBUNG_BIN_DIR) {
+    // Drop the built binaries however the run ends, or every run leaves them in tmp.
+    process.once("exit", () => rmSync(bin, { recursive: true, force: true }))
     execFileSync("go", ["build", "-o", bin + "/", "./cmd/lumbungd", "./cmd/lumbung"], { cwd: join(root, "apps/engine"), stdio: "inherit" })
   }
   // Samples call curl -s, which exits 0 on a 401 or 404. This shim makes an
