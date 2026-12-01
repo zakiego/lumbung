@@ -13,7 +13,10 @@ const engineDir = resolve(here, "../../../apps/engine")
 export function engineBinary(): string {
   const prebuilt = process.env.LUMBUNG_BIN
   if (prebuilt) return prebuilt
-  const out = join(mkdtempSync(join(tmpdir(), "lumbung-bin-")), "lumbungd")
+  const dir = mkdtempSync(join(tmpdir(), "lumbung-bin-"))
+  // Drop the built binary when the test process ends, or every run leaves one behind.
+  process.once("exit", () => rmSync(dir, { recursive: true, force: true }))
+  const out = join(dir, "lumbungd")
   execFileSync("go", ["build", "-o", out, "./cmd/lumbungd"], { cwd: engineDir, stdio: "inherit" })
   return out
 }
