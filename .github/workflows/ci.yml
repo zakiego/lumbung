@@ -51,12 +51,14 @@ jobs:
           else
             range="origin/$DEFAULT_BRANCH..$GITHUB_SHA"
           fi
-          WORDING_COMMITS="$range" bash scripts/check-wording.sh
           # Dependabot's messages quote other projects' release notes, so the
-          # writing rules skip its commits and PR text.
+          # writing rules skip its commits and PR text. The wording rule still
+          # reads its commits, which only list the bumps.
           if [ "$GITHUB_ACTOR" != "dependabot[bot]" ] && [ "$PR_AUTHOR" != "dependabot[bot]" ]; then
+            WORDING_COMMITS="$range" bash scripts/check-wording.sh
             STYLE_COMMITS="$range" bash scripts/check-style.sh
           else
+            PR_TITLE= PR_BODY= WORDING_COMMITS="$range" bash scripts/check-wording.sh
             PR_TITLE= PR_BODY= bash scripts/check-style.sh
           fi
       - run: node scripts/release.ts check
