@@ -33,15 +33,16 @@ test("an agent can find the grid, sort it, select rows and open a cell", async (
 
   const entries = agent.snapshot().filter((e) => !e.offPage && e.component !== "more")
   for (const entry of entries) expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy()
-  const grid = entries.find((e) => e.label === "users")
+  // The scroll area around the grid takes its name too, so look for the grid itself.
+  const grid = entries.find((e) => e.component === "data-grid" && e.label === "users")
   expect(grid, "the grid is missing from the snapshot").toBeTruthy()
   expect(grid!.actions).toEqual(expect.arrayContaining(["sortBy", "toggleRow", "toggleAll", "openCell"]))
 
   const result = await agent.act({
     steps: [
-      { ref: "users", action: "sortBy", args: ["email", "desc"] },
-      { ref: "users", action: "toggleRow", args: ["2"] },
-      { ref: "users", action: "openCell", args: ["3", "name"] },
+      { ref: grid!.ref, action: "sortBy", args: ["email", "desc"] },
+      { ref: grid!.ref, action: "toggleRow", args: ["2"] },
+      { ref: grid!.ref, action: "openCell", args: ["3", "name"] },
     ],
   })
   expect(result.ok, result.error?.message).toBe(true)
