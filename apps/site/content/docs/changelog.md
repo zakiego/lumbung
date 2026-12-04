@@ -38,6 +38,7 @@ Lumbung uses [semantic versioning](https://semver.org). Each release is a git ta
 - Added: moving a database to another workspace. It takes an instance admin and revokes the tokens that reached it.
 - Changed: the database list no longer tells a token limited to some branches about the branches it can't reach.
 - Fixed: a statement that needs more memory than `LUMBUNG_CONN_MAX_MEMORY` fails with `memory_limit` and its connection is replaced. It used to be able to stop the engine.
+- Fixed: many writes at once no longer fail with `instance_quota_exceeded` or `workspace_quota_exceeded` far under the quota. Each write used to reserve the whole branch size limit.
 
 ### Storage
 

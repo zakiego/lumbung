@@ -155,9 +155,22 @@ func (e *Engine) sessionWith(ctx context.Context, t Target, access Access, timeo
 		return err
 	}
 	defer tx.release()
-	if err := tx.guard(func() error { return f(tx.conn, tx.tg) }); err != nil {
+	for {
+		err := tx.guard(func() error { return f(tx.conn, tx.tg) })
+		if err == nil {
+			break
+		}
+		// Out of room in its grant, but the limits leave more: start over
+		// with a bigger one. Nothing of the first try is kept, so f runs
+		// again from the beginning.
+		retry := errors.Is(err, sqlite3.FULL) && !tx.conn.Broken() && tx.grow(tx.grant.next())
 		tx.rollback()
-		return e.sqlErr(err, tx.grant)
+		if !retry {
+			return e.sqlErr(err, tx.grant)
+		}
+		if err := tx.guard(func() error { tx.beforeRetry(); return tx.open() }); err != nil {
+			return e.sqlErr(err, tx.grant)
+		}
 	}
 	if err := tx.guard(tx.commit); err != nil {
 		return e.sqlErr(err, tx.grant)
@@ -204,22 +217,56 @@ const (
 	capWorkspace = "workspace"
 )
 
-// sizeGrant is the disk room a write transaction reserved.
+// sizeGrant is the disk room a write transaction reserved: the pages its
+// branch may grow by past base, its page count when the transaction began.
 type sizeGrant struct {
-	bytes int64
-	ws    string // the workspace the room was reserved in
-	capBy string // capInstance or capWorkspace when one of them set the cap, not the branch limit
+	bytes    int64  // reserved: twice the pages the cap allows past base
+	ws       string // the workspace the room was reserved in
+	wsLimit  int64  // the workspace's own limit on database bytes, 0 for none
+	capBy    string // capInstance or capWorkspace when one of them set the cap, not the branch limit
+	base     int64  // pages when the transaction began
+	limit    int64  // the cap in pages (max_page_count)
+	pageSize int64
+	row      int64 // pages for the largest row: the largest value plus a writeSlice
+}
+
+// A write transaction is first granted room for the largest row, or a
+// firstGrantShare of the room the limits leave when that is less, and never
+// less than writeSlice. Most writes then never need more, and the grants of
+// many writers at once shrink as the free room does instead of taking all
+// of it.
+const (
+	writeSlice      = 1 << 20
+	firstGrantShare = 64
+)
+
+// next is how many pages past base a grant that ran out asks for: twice
+// what it had, and at least room for the largest row, so a statement that
+// writes one big value runs at most twice.
+func (g sizeGrant) next() int64 {
+	return max(2*(g.limit-g.base), g.row)
 }
 
 // applySizeLimit caps how far the writer's file may grow with
-// max_page_count: the branch limit, or less when the instance quota or the
-// workspace's own limit (wsLimit, 0 for none) leaves less room. Room is reserved under the usage lock until finishWrite, so
+// max_page_count, and reserves that room in the instance quota and the
+// workspace's own limit (wsLimit, 0 for none) until finishWrite, so
 // concurrent writers on different branches can't each spend the same free
-// space. New pages land in the WAL before the database file, so a
-// transaction may add at most half the free room in pages.
+// space.
 //
-// The cap is never below the current page count: a full branch, or one on a
-// full instance, still runs deletes and writes that reuse free pages.
+// The room is granted a part at a time, not all the room the limits leave: reserving the whole branch limit for every writer let a
+// handful of writers hold the instance's free space, and every other write
+// that grew its file failed with the quota far from reached. A transaction
+// that runs out of its grant asks for more (sizeGrant.next) while the limits
+// allow it: a session rolls back and runs again (sessionWith), and an interactive
+// transaction runs the statement again when SQLite undid only that statement
+// (Tx.Exec). SQLite ends the whole transaction instead when a one-row
+// statement fills the branch, so an interactive transaction keeps room for
+// the largest row under its cap before each statement (Tx.topUp).
+//
+// New pages land in the WAL before the database file, so each page granted
+// reserves twice its size. The cap is never below the current page count: a
+// full branch, or one on a full instance, still runs deletes and writes that
+// reuse free pages.
 func (e *Engine) applySizeLimit(conn *sqlitex.Conn, ws string, wsLimit int64) (sizeGrant, error) {
 	pageSize, err := trustedInt(conn, "PRAGMA page_size")
 	if err != nil {
@@ -229,42 +276,66 @@ func (e *Engine) applySizeLimit(conn *sqlitex.Conn, ws string, wsLimit int64) (s
 	if err != nil {
 		return sizeGrant{}, apierr.FromSQLite(err)
 	}
-	branchPages := e.cfg.MaxBranchBytes / pageSize
-
+	g := sizeGrant{
+		ws: ws, wsLimit: wsLimit, base: pages, limit: pages, pageSize: pageSize,
+		row: (e.cfg.MaxValueBytes + writeSlice) / pageSize,
+	}
 	e.usageMu.Lock()
-	free, by := e.cfg.MaxInstanceBytes-e.total-e.reserved, capInstance
-	if wsLimit > 0 {
-		if wsFree := wsLimit - e.wsTotal[ws] - e.wsReserved[ws]; wsFree < free {
-			free, by = wsFree, capWorkspace
-		}
-	}
-	roomPages := int64(0)
-	if free > 0 {
-		roomPages = free / (2 * pageSize)
-	}
-	limit := min(branchPages, pages+roomPages)
-	g := sizeGrant{ws: ws}
-	if pages+roomPages < branchPages {
-		g.capBy = by
-	}
-	if limit < pages {
-		limit = pages
-	}
-	g.bytes = (limit - pages) * pageSize * 2
-	e.reserved += g.bytes
-	e.wsReserved[ws] += g.bytes
+	room, _ := e.roomLocked(&g)
+	e.growLocked(&g, min(max(room/firstGrantShare, writeSlice/pageSize), g.row))
 	e.usageMu.Unlock()
 
 	// Guarded here, not only by the caller, so a panic can't skip giving
 	// back the reservation just taken.
-	if err := conn.Guard(func() error {
-		_, err := trustedInt(conn, "PRAGMA max_page_count = "+strconv.FormatInt(max(limit, 1), 10))
-		return err
-	}); err != nil {
+	if err := conn.Guard(func() error { return setMaxPages(conn, g.limit) }); err != nil {
 		e.finishWrite("", "", "", g)
 		return sizeGrant{}, apierr.FromSQLite(err)
 	}
 	return g, nil
+}
+
+// growLocked raises g's cap to want pages past its base, or as far as the
+// branch limit and the room the quotas leave allow, and reserves the
+// difference. It reports whether the cap rose, and records in g.capBy what
+// would stop it. The caller holds usageMu.
+func (e *Engine) growLocked(g *sizeGrant, want int64) bool {
+	roomPages, by := e.roomLocked(g)
+	branchPages := e.cfg.MaxBranchBytes / g.pageSize
+	g.capBy = ""
+	if g.base+roomPages < branchPages {
+		g.capBy = by
+	}
+	limit := max(min(branchPages, g.base+roomPages, g.base+want), g.base)
+	if limit <= g.limit {
+		return false
+	}
+	bytes := (limit - g.base) * g.pageSize * 2
+	e.reserved += bytes - g.bytes
+	e.wsReserved[g.ws] += bytes - g.bytes
+	g.limit, g.bytes = limit, bytes
+	return true
+}
+
+// roomLocked is how many pages past its base g's branch may grow by under
+// the instance quota and the workspace's own limit, and which of the two
+// leaves less. The room g already holds counts as free: it is its own. The
+// caller holds usageMu.
+func (e *Engine) roomLocked(g *sizeGrant) (pages int64, by string) {
+	free, by := e.cfg.MaxInstanceBytes-e.total-(e.reserved-g.bytes), capInstance
+	if g.wsLimit > 0 {
+		if wsFree := g.wsLimit - e.wsTotal[g.ws] - (e.wsReserved[g.ws] - g.bytes); wsFree < free {
+			free, by = wsFree, capWorkspace
+		}
+	}
+	if free <= 0 {
+		return 0, by
+	}
+	return free / (2 * g.pageSize), by
+}
+
+func setMaxPages(conn *sqlitex.Conn, pages int64) error {
+	_, err := trustedInt(conn, "PRAGMA max_page_count = "+strconv.FormatInt(max(pages, 1), 10))
+	return err
 }
 
 // finishWrite releases a write's reservation and records the branch's new

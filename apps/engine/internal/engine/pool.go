@@ -90,6 +90,16 @@ func (p *branchPool) releaseWriter(c *sqlitex.Conn) {
 	p.writerSem <- struct{}{}
 }
 
+// dropWriter closes the writer instead of returning it, so the next write
+// opens a fresh connection.
+func (p *branchPool) dropWriter() {
+	if p.writer != nil {
+		_ = p.writer.Close()
+		p.writer = nil
+	}
+	p.releaseWriter(nil)
+}
+
 // acquireReader returns an idle reader, opens a new one under the cap, or
 // waits for one. The writer is opened first if needed, so the WAL files
 // exist before a read-only connection looks for them.

@@ -7,6 +7,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/ncruces/go-sqlite3"
+
 	"github.com/zakiego/lumbung/apps/engine/internal/apierr"
 	"github.com/zakiego/lumbung/apps/engine/internal/recovery"
 	"github.com/zakiego/lumbung/apps/engine/internal/sqlitex"
@@ -30,6 +32,9 @@ type Tx struct {
 	// granted is set once applySizeLimit reserved room, which release gives
 	// back.
 	granted bool
+	// retried is set once a write ran again with a bigger grant. Its
+	// connection is closed after, not pooled (Tx.beforeRetry).
+	retried bool
 	// changes0 and schema0 are the writer's total changes and schema version
 	// right after BEGIN, so commit can tell whether anything changed.
 	changes0 int64
@@ -127,8 +132,14 @@ func (tx *Tx) start(ctx context.Context) error {
 		}
 		tx.granted = true
 	}
-
 	conn.SetInterrupt(ctx)
+	return tx.open()
+}
+
+// open runs the begin hook and BEGIN, and notes where the transaction
+// started. A session that ran out of room opens again after its rollback.
+func (tx *Tx) open() error {
+	conn := tx.conn
 	begin := "BEGIN"
 	if tx.access == Write {
 		begin = "BEGIN IMMEDIATE"
@@ -146,6 +157,61 @@ func (tx *Tx) start(ctx context.Context) error {
 		tx.schema0, _ = trustedInt(conn, "PRAGMA schema_version")
 	}
 	return nil
+}
+
+// grow raises the write's size cap to want pages past where the transaction
+// began, or as far as the limits allow, and reports whether it rose
+// (Engine.growLocked).
+func (tx *Tx) grow(want int64) bool {
+	if !tx.granted {
+		return false
+	}
+	e := tx.e
+	e.usageMu.Lock()
+	grew := e.growLocked(&tx.grant, want)
+	e.usageMu.Unlock()
+	if !grew {
+		return false
+	}
+	// On error the old cap stays and the statement fails at it. The bigger
+	// reservation is still given back by release.
+	return tx.guard(func() error { return setMaxPages(tx.conn, tx.grant.limit) }) == nil
+}
+
+// topUp keeps room for the largest row (the largest value plus a slice for
+// the pages around it) under an interactive transaction's cap before each
+// statement, and at least doubles what it has used so far when it grows, so
+// a one-row statement doesn't meet the cap of a grant the quotas could still
+// grow. SQLite ends the whole transaction when one of those fills the
+// branch, and Exec can't run it again then.
+func (tx *Tx) topUp() {
+	if !tx.granted || tx.conn.Broken() {
+		return
+	}
+	var pages int64
+	if err := tx.guard(func() error {
+		var err error
+		pages, err = trustedInt(tx.conn, "PRAGMA page_count")
+		return err
+	}); err != nil {
+		return
+	}
+	g := tx.grant
+	if g.limit-pages >= g.row {
+		return
+	}
+	used := max(pages-g.base, 0)
+	tx.grow(max(2*used, used+g.row))
+}
+
+// beforeRetry frees the pages the connection caches but doesn't need before
+// a write that filled its grant runs again: the memory the first try took
+// stays with the connection otherwise, and a big value made twice can pass
+// the connection's memory ceiling. The connection's memory can't shrink and
+// is left in pieces either way, so release closes it instead of pooling it.
+func (tx *Tx) beforeRetry() {
+	tx.retried = true
+	_ = tx.conn.ExecTrusted("PRAGMA shrink_memory")
 }
 
 // changed reports whether a write transaction changed rows or the schema
@@ -221,7 +287,11 @@ func (tx *Tx) release() {
 	}
 	if tx.conn != nil {
 		if tx.access == Write {
-			tx.p.releaseWriter(tx.conn)
+			if tx.retried {
+				tx.p.dropWriter()
+			} else {
+				tx.p.releaseWriter(tx.conn)
+			}
 		} else {
 			tx.p.releaseReader(tx.conn)
 		}
@@ -339,14 +409,31 @@ func (tx *Tx) Exec(ctx context.Context, stmt Statement, b *Budget) (*Result, err
 	defer cancel()
 	stop := context.AfterFunc(tx.ctx, cancel)
 	defer stop()
-	changesBefore := tx.conn.TotalChanges()
+	tx.topUp()
 	tx.conn.SetInterrupt(ctx)
-	var res *Result
-	err := tx.guard(func() error {
-		var err error
-		res, err = runOne(tx.conn, stmt, &b.b)
-		return err
-	})
+	var (
+		res           *Result
+		err           error
+		changesBefore int64
+	)
+	for {
+		changesBefore = tx.conn.TotalChanges()
+		used, rowid := b.b.used, tx.conn.LastInsertRowID()
+		err = tx.guard(func() error {
+			var err error
+			res, err = runOne(tx.conn, stmt, &b.b)
+			return err
+		})
+		// A statement that filled its grant and that SQLite undid alone,
+		// leaving the transaction open, runs again with more room while the
+		// limits allow it.
+		if err == nil || !errors.Is(err, sqlite3.FULL) || tx.conn.Broken() || tx.conn.GetAutocommit() || !tx.grow(tx.grant.next()) {
+			break
+		}
+		tx.beforeRetry()
+		b.b.used = used
+		tx.conn.SetLastInsertRowID(rowid)
+	}
 	tx.conn.SetInterrupt(context.Background())
 	if err == nil {
 		return res, nil
@@ -465,7 +552,11 @@ func (e *Engine) abortTxs(branchID string) {
 // statement that would write.
 func (e *Engine) QueryWith(ctx context.Context, t Target, access Access, stmt Statement, b *Budget, refuseWrites error) (*Result, error) {
 	var res *Result
+	used := b.b.used
 	run := func(conn *sqlitex.Conn, _ target) error {
+		// A session that ran out of room runs this again: rows the first
+		// try returned aren't kept.
+		b.b.used = used
 		var err error
 		res, err = runOne(conn, stmt, &b.b)
 		return err
