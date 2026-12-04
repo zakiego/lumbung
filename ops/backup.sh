@@ -4,17 +4,19 @@
 #
 #   1. full engine backup inside the data volume: every database's default
 #      branch, meta.db and the service token, with `lumbungd backup --to
-#      /data/backups/nightly --keep 2` (consistent while the engine runs)
+#      /data/backups/nightly --keep 7` (consistent while the engine runs)
 #   2. dashboard.db inside its volume with VACUUM INTO, to
 #      /data/backups/nightly-dashboard-<UTC time>.db, with the dashboard's
-#      generated sign-in secret next to it (.auth-secret), keeping 2
+#      generated sign-in secret next to it (.auth-secret), keeping 7
 #   3. copy the newest of each out of the volumes with `docker compose cp` to
 #      ~/selfhost/lumbung-backups/{engine,dashboard}/, check the copies
 #      (SHA-256 against the manifest, integrity_check) and keep 7 of each
 #
-# The volumes keep fewer nights than the host: every night there is also on
-# the host, which survives a deleted volume too, and a full engine backup
-# takes as much space as the live data.
+# Settings come from the environment, then from the host's own settings file
+# (BACKUP_ENV_FILE, default ~/selfhost/lumbung-backup.env), then the defaults
+# below. The file is plain NAME=value lines, never run as code, and is the
+# place for this host's choices, like BACKUP_KEEP_VOLUME=2 on a small disk:
+# every night in the volumes is also on the host.
 #
 # A copy outside the volume survives a deleted volume, not a dead disk: copy
 # ~/selfhost/lumbung-backups somewhere else too. It holds the service token,
@@ -24,13 +26,27 @@
 # ops/restore-drill.sh proves the newest host copy restores.
 set -euo pipefail
 
+# A setting already in the environment wins over the file.
+ENV_FILE="${BACKUP_ENV_FILE:-$HOME/selfhost/lumbung-backup.env}"
+if [ -f "$ENV_FILE" ]; then
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in '' | '#'*) continue ;; esac
+    name="${line%%=*}"
+    if [[ "$line" != *=* || ! "$name" =~ ^[A-Z_][A-Z0-9_]*$ ]]; then
+      echo "$ENV_FILE: skipping a line that isn't NAME=value: $line" >&2
+      continue
+    fi
+    [ -n "${!name+x}" ] || printf -v "$name" '%s' "${line#*=}"
+  done <"$ENV_FILE"
+fi
+
 LUMBUNG_DIR="${LUMBUNG_DIR:-$HOME/selfhost/lumbung}"
 OUT="${BACKUP_DIR:-$HOME/selfhost/lumbung-backups}"
 LOG="${BACKUP_LOG:-$HOME/selfhost/lumbung-backup.log}"
-# Nights to keep on the host and in the volumes. BACKUP_KEEP is the old name
-# of BACKUP_KEEP_HOST, still read so an existing setting keeps working.
+# Nights to keep on the host and in the volumes. BACKUP_KEEP is the old
+# setting for both, still read so an existing value keeps working.
 KEEP_HOST="${BACKUP_KEEP_HOST:-${BACKUP_KEEP:-7}}"
-KEEP_VOLUME="${BACKUP_KEEP_VOLUME:-2}"
+KEEP_VOLUME="${BACKUP_KEEP_VOLUME:-${BACKUP_KEEP:-7}}"
 MIN_FREE_MB="${MIN_FREE_MB:-1024}"
 ATTEMPTS=3
 RETRY_DELAY="${RETRY_DELAY:-60}"
