@@ -9,7 +9,10 @@ export default defineConfig({
     projects: [
       {
         extends: true,
-        test: { name: "server", environment: "node", include: ["src/**/*.test.ts"] },
+        // Creating a user hashes a password with Better Auth's pure-JS scrypt.
+        // That's ~170ms on a laptop, but a shared CI runner busy with the other
+        // packages' tests has taken over 5s for a test that makes five users.
+        test: { name: "server", environment: "node", include: ["src/**/*.test.ts"], testTimeout: 30_000, hookTimeout: 30_000 },
       },
       {
         extends: true,
