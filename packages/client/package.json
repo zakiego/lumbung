@@ -23,7 +23,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "oracles:gaps": "oracle-gaps --package . --source src/values.ts,src/client.ts --seed 1 --contexts 2"
   },
   "peerDependencies": {
     "drizzle-orm": ">=0.45"
@@ -34,8 +35,10 @@
     }
   },
   "devDependencies": {
+    "@tanstack/oracles": "0.0.1",
     "@types/node": "26.6.11",
     "drizzle-orm": "0.45.4",
+    "fast-check": "4.11.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   }

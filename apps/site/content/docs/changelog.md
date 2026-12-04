@@ -12,7 +12,12 @@ Lumbung uses [semantic versioning](https://semver.org). Each release is a git ta
 
 ## Unreleased
 
-Nothing yet.
+### SDK and CLI
+
+- Changed: the SDK refuses a string parameter with a lone surrogate with a `RangeError`, instead of storing U+FFFD. ([#86](https://github.com/zakiego/lumbung/pull/86))
+- Changed: the SDK refuses `-2^63` as a JS number with a `RangeError`, like the rest of 2^53 to 2^63. ([#86](https://github.com/zakiego/lumbung/pull/86))
+- Fixed: the SDK sends a `-0` parameter as `-0`, not `0`. ([#86](https://github.com/zakiego/lumbung/pull/86))
+- Fixed: a column named `__proto__` is a key in the SDK's `result.rows`, not dropped. ([#86](https://github.com/zakiego/lumbung/pull/86))
 
 ## 0.1.0 (2026-12-04)
 

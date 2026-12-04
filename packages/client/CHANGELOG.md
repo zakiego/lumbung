@@ -6,6 +6,16 @@
 
 - `wait(cursor?, { timeout, signal })` waits for the client's branch to change instead of polling it. Call it without a cursor first, then pass the cursor from each answer. Needs an engine with `GET .../wait`; an older one answers `not_found`.
 
+### Changed
+
+- A string parameter with a lone surrogate (half of a UTF-16 pair) throws a `RangeError` before any request. UTF-8 text can't hold it, so the engine used to store U+FFFD in its place.
+- `-2^63` as a JS number throws a `RangeError`, like every whole number from 2^53 to 2^63 in size that fits in a 64-bit integer. It used to be stored as a REAL. Pass `-(2n ** 63n)` for the exact integer.
+
+### Fixed
+
+- A `-0` parameter is sent as `-0`. `JSON.stringify` wrote it as `0`, so the row held positive zero. A runtime without `JSON.rawJSON` refuses it with a `RangeError`.
+- A column named `__proto__` is a key in `result.rows`. It used to be dropped from every row.
+
 ## 0.2.0
 
 For engines with workspaces. A workspace owns databases, buckets and tokens, and a token for one can't see anything outside it.

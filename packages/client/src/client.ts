@@ -102,8 +102,23 @@ function statementBody(st: Statement): { sql: string; args?: WireParam[]; named?
 }
 
 function toStatement(sql: Statement, args?: InValue[] | Record<string, InValue>): Statement {
-  if (typeof sql === "string" && args !== undefined) return { sql, args }
-  return sql
+  return typeof sql === "string" ? { sql, args } : sql
+}
+
+function toResult(r: ResultOut, intMode: IntMode): Result {
+  const columns = r.columns.map((c) => c.name)
+  const values = r.rows.map((row) => row.map((v) => decodeValue(v, intMode)))
+  // fromEntries defines keys, so a column named __proto__ is a key, not the
+  // prototype. With repeated names the last column wins.
+  const rows = values.map((row): Record<string, Value> => Object.fromEntries(columns.map((c, i) => [c, row[i] ?? null])))
+  return {
+    columns,
+    columnTypes: r.columns.map((c) => c.decltype),
+    rows,
+    values,
+    rowsAffected: r.rows_affected,
+    lastInsertRowid: BigInt(r.last_insert_rowid),
+  }
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -193,7 +208,7 @@ export class Client {
         body = opts.body as BodyInit
       } else {
         headers["content-type"] = "application/json"
-        body = JSON.stringify(opts.body)
+        body = JSON.stringify(opts.body, keepNegativeZero)
       }
     }
     const safe = opts.safe ?? method === "GET"
@@ -254,40 +269,20 @@ export class Client {
     return this.#opts.branch ? `${base}/branches/${enc(this.#opts.branch)}` : base
   }
 
-  #decode(r: ResultOut): Result {
-    const columns = r.columns.map((c) => c.name)
-    const values = r.rows.map((row) => row.map((v) => decodeValue(v, this.#opts.intMode)))
-    const rows = values.map((row) => {
-      const o: Record<string, Value> = {}
-      columns.forEach((c, i) => {
-        o[c] = row[i] ?? null
-      })
-      return o
-    })
-    return {
-      columns,
-      columnTypes: r.columns.map((c) => c.decltype),
-      rows,
-      values,
-      rowsAffected: r.rows_affected,
-      lastInsertRowid: BigInt(r.last_insert_rowid),
-    }
-  }
-
   // ---- SQL
 
   /** Runs one statement in its own transaction. */
   async query(sql: Statement, args?: InValue[] | Record<string, InValue>, opts: QueryOptions = {}): Promise<Result> {
     const body = { ...statementBody(toStatement(sql, args)), read_only: opts.readOnly || undefined }
     const r = await this.request<ResultOut>("POST", `${this.#target()}/query`, { body, safe: opts.readOnly === true, signal: opts.signal })
-    return this.#decode(r)
+    return toResult(r, this.#opts.intMode)
   }
 
   /** Runs statements in order in one transaction: all take effect or none do. */
   async batch(statements: Statement[], opts: BatchOptions = {}): Promise<Result[]> {
     const body = { statements: statements.map(statementBody), read_only: opts.readOnly || undefined, migration: opts.migration || undefined }
     const r = await this.request<{ results: ResultOut[] }>("POST", `${this.#target()}/batch`, { body, safe: opts.readOnly === true, signal: opts.signal })
-    return r.results.map((x) => this.#decode(x))
+    return r.results.map((x) => toResult(x, this.#opts.intMode))
   }
 
   /**
@@ -735,6 +730,16 @@ function metadataOf(h: Headers): Record<string, string> {
 }
 
 const enc = encodeURIComponent
+
+// JSON.stringify writes -0 as 0, which would store a float -0 as +0. Write
+// it as the literal -0 instead, or refuse it where the runtime can't.
+function keepNegativeZero(_key: string, v: unknown): unknown {
+  if (!Object.is(v, -0)) return v
+  const { rawJSON } = JSON as { rawJSON?: (text: string) => unknown }
+  if (!rawJSON) throw new RangeError("this runtime can't send -0: it has no JSON.rawJSON")
+  return rawJSON("-0")
+}
+
 const branchPath = (db: string, branch: string) => `/v1/databases/${enc(db)}/branches/${enc(branch)}`
 const idem = (key?: string): Record<string, string> | undefined => (key ? { "idempotency-key": key } : undefined)
 
