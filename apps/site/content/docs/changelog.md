@@ -12,6 +12,10 @@ Lumbung uses [semantic versioning](https://semver.org). Each release is a git ta
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.1.0 (2026-12-04)
+
 ### Breaking
 
 - Without a database, a bucket or grants, `POST /v1/tokens` (and `lumbung token create`) makes a workspace token in the request's workspace. It used to make an instance token.
