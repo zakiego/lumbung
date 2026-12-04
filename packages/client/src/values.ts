@@ -33,11 +33,11 @@ const LONE_SURROGATE = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[
 /**
  * Encodes a parameter. Integers always travel as decimal strings, so a
  * bigint keeps every bit. A JS number is an integer when it is a safe
- * integer, and a float when it has a fraction, is -0, or is too large for
- * 64-bit integers (1e21, 1e300). A whole number between 2^53 and 2^63 is
- * refused: as a number it may already have been rounded, so pass a bigint
- * for an exact integer. A string with a lone surrogate is refused too: UTF-8
- * text can't hold it.
+ * integer, and a float when it has a fraction, is -0, or doesn't fit in a
+ * 64-bit integer (1e21, 1e300). A whole number from 2^53 to 2^63 in size that
+ * fits in 64 bits (-2^63 included) is refused: as a number it may already
+ * have been rounded, so pass a bigint for an exact integer. A string with a
+ * lone surrogate is refused too: UTF-8 text can't hold it.
  */
 export function encodeValue(v: InValue): WireParam {
   if (v === null || v === undefined) return { type: "null" }
@@ -50,7 +50,7 @@ export function encodeValue(v: InValue): WireParam {
       }
       return { type: "integer", value: v.toString() }
     case "number":
-      if (Number.isInteger(v) && !Object.is(v, -0) && Math.abs(v) < TWO_63) {
+      if (Number.isInteger(v) && !Object.is(v, -0) && v >= -TWO_63 && v < TWO_63) {
         if (!Number.isSafeInteger(v)) {
           throw new RangeError(`${v} isn't a safe integer; pass a bigint for an exact integer`)
         }

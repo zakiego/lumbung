@@ -9,6 +9,7 @@
 ### Changed
 
 - A string parameter with a lone surrogate (half of a UTF-16 pair) throws a `RangeError` before any request. UTF-8 text can't hold it, so the engine used to store U+FFFD in its place.
+- `-2^63` as a JS number throws a `RangeError`, like every whole number from 2^53 to 2^63 in size that fits in a 64-bit integer. It used to be stored as a REAL. Pass `-(2n ** 63n)` for the exact integer.
 
 ### Fixed
 

@@ -15,6 +15,7 @@ Lumbung uses [semantic versioning](https://semver.org). Each release is a git ta
 ### SDK and CLI
 
 - Changed: the SDK refuses a string parameter with a lone surrogate with a `RangeError`, instead of storing U+FFFD.
+- Changed: the SDK refuses `-2^63` as a JS number with a `RangeError`, like the rest of 2^53 to 2^63.
 - Fixed: the SDK sends a `-0` parameter as `-0`, not `0`.
 - Fixed: a column named `__proto__` is a key in the SDK's `result.rows`, not dropped.
 
