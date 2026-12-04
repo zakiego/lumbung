@@ -166,6 +166,15 @@ The paths below are the scripts' defaults under `~/selfhost`. Change them with `
 | Nightly, full engine | `lumbung_data:/data/backups/nightly/<time>` and `~/selfhost/lumbung-backups/engine/<time>` | 7 each |
 | Nightly `dashboard.db` | `lumbung_dashboard:/data/backups/nightly-dashboard-<time>.db` and `.auth-secret`, and `~/selfhost/lumbung-backups/dashboard/` | 7 each |
 
+`BACKUP_KEEP_VOLUME` sets the nightly count inside the volumes and `BACKUP_KEEP_HOST` the count in `~/selfhost/lumbung-backups`. Both default to 7. `BACKUP_KEEP` is the old setting for both and still works.
+
+Put a host's own choices in `~/selfhost/lumbung-backup.env` (or the file `BACKUP_ENV_FILE` names), one `NAME=value` per line. The script reads it as plain text, never as code, and a setting in the environment wins over it. The file lives outside the checkout, so a deploy never touches it. On a small disk, keep fewer copies in the volumes, since every night there is also on the host:
+
+```sh
+# ~/selfhost/lumbung-backup.env
+BACKUP_KEEP_VOLUME=2
+```
+
 Each `dashboard.db` copy has the dashboard's generated sign-in secret (`secrets/auth-secret`) next to it as `<name>.auth-secret`. `dashboard.db` restored without its secret signs everyone out.
 
 The host copies hold the service token and the sign-in secret (folder mode 700, secret files 600). They survive a lost volume, not a lost disk.

@@ -12,6 +12,12 @@
 #      ~/selfhost/lumbung-backups/{engine,dashboard}/, check the copies
 #      (SHA-256 against the manifest, integrity_check) and keep 7 of each
 #
+# Settings come from the environment, then from the host's own settings file
+# (BACKUP_ENV_FILE, default ~/selfhost/lumbung-backup.env), then the defaults
+# below. The file is plain NAME=value lines, never run as code, and is the
+# place for this host's choices, like BACKUP_KEEP_VOLUME=2 on a small disk:
+# every night in the volumes is also on the host.
+#
 # A copy outside the volume survives a deleted volume, not a dead disk: copy
 # ~/selfhost/lumbung-backups somewhere else too. It holds the service token,
 # the key that encrypts S3 access key secrets and the dashboard's sign-in
@@ -20,10 +26,27 @@
 # ops/restore-drill.sh proves the newest host copy restores.
 set -euo pipefail
 
+# A setting already in the environment wins over the file.
+ENV_FILE="${BACKUP_ENV_FILE:-$HOME/selfhost/lumbung-backup.env}"
+if [ -f "$ENV_FILE" ]; then
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in '' | '#'*) continue ;; esac
+    name="${line%%=*}"
+    if [[ "$line" != *=* || ! "$name" =~ ^[A-Z_][A-Z0-9_]*$ ]]; then
+      echo "$ENV_FILE: skipping a line that isn't NAME=value: $line" >&2
+      continue
+    fi
+    [ -n "${!name+x}" ] || printf -v "$name" '%s' "${line#*=}"
+  done <"$ENV_FILE"
+fi
+
 LUMBUNG_DIR="${LUMBUNG_DIR:-$HOME/selfhost/lumbung}"
 OUT="${BACKUP_DIR:-$HOME/selfhost/lumbung-backups}"
 LOG="${BACKUP_LOG:-$HOME/selfhost/lumbung-backup.log}"
-KEEP="${BACKUP_KEEP:-7}"
+# Nights to keep on the host and in the volumes. BACKUP_KEEP is the old
+# setting for both, still read so an existing value keeps working.
+KEEP_HOST="${BACKUP_KEEP_HOST:-${BACKUP_KEEP:-7}}"
+KEEP_VOLUME="${BACKUP_KEEP_VOLUME:-${BACKUP_KEEP:-7}}"
 MIN_FREE_MB="${MIN_FREE_MB:-1024}"
 ATTEMPTS=3
 RETRY_DELAY="${RETRY_DELAY:-60}"
@@ -56,6 +79,12 @@ finish() {
 trap finish EXIT
 
 log "start"
+# 0 would make lumbungd keep every backup and prune() delete every host copy.
+for setting in "BACKUP_KEEP_HOST=$KEEP_HOST" "BACKUP_KEEP_VOLUME=$KEEP_VOLUME"; do
+  case "${setting#*=}" in
+    '' | *[!0-9]* | 0) log "$setting must be a whole number of 1 or more"; exit 1 ;;
+  esac
+done
 command -v docker >/dev/null || { log "docker not found"; exit 1; }
 command -v python3 >/dev/null || { log "python3 not found"; exit 1; }
 command -v sqlite3 >/dev/null || { log "sqlite3 not found"; exit 1; }
@@ -89,14 +118,14 @@ retry() {
 # nothing when it's null.
 json_field() { python3 -c 'import json,sys; v = json.loads(sys.stdin.read())[sys.argv[1]]; print("" if v is None else v)' "$1"; }
 
-# Deletes all but the newest $KEEP entries matching a glob in a folder. Names
+# Deletes all but the newest $KEEP_HOST entries matching a glob in a folder. Names
 # carry UTC timestamps, and a glob expands sorted, so the oldest come first.
 prune() {
   local dir="$1" pattern="$2" names=() path drop i
   shopt -s nullglob
   for path in "$dir"/$pattern; do names+=("$(basename "$path")"); done
   shopt -u nullglob
-  drop=$((${#names[@]} - KEEP))
+  drop=$((${#names[@]} - KEEP_HOST))
   for ((i = 0; i < drop; i++)); do rm -rf "${dir:?}/${names[i]}"; done
 }
 
@@ -107,7 +136,7 @@ retention_failed=""
 # --- 1. engine ----------------------------------------------------------------
 engine_backup() {
   local rc=0 done_path
-  engine_json=$(docker compose exec -T engine lumbungd backup --to /data/backups/nightly --keep "$KEEP" </dev/null) || rc=$?
+  engine_json=$(docker compose exec -T engine lumbungd backup --to /data/backups/nightly --keep "$KEEP_VOLUME" </dev/null) || rc=$?
   [ "$rc" -eq 0 ] && return 0
   # When only retention fails, lumbungd still prints the JSON with the
   # finished backup's folder, then exits 1.
@@ -141,11 +170,11 @@ dashboard_running() {
 dashboard_backup() {
   local rc=0
   if dashboard_running; then
-    dash_json=$(docker compose exec -T dashboard node - /data/backups nightly-dashboard "$KEEP" <ops/dashboard-backup.mjs) || rc=$?
+    dash_json=$(docker compose exec -T dashboard node - /data/backups nightly-dashboard "$KEEP_VOLUME" <ops/dashboard-backup.mjs) || rc=$?
   else
     log "dashboard: not running, backing up its volume with a one-off container"
     dash_json=$(docker run --rm -i --network none -v "$DASHBOARD_VOLUME:/data" --entrypoint node "$DASHBOARD_IMAGE" \
-      - /data/backups nightly-dashboard "$KEEP" <ops/dashboard-backup.mjs) || rc=$?
+      - /data/backups nightly-dashboard "$KEEP_VOLUME" <ops/dashboard-backup.mjs) || rc=$?
   fi
   # 2 means there's no dashboard.db yet: nothing to keep, not worth a retry.
   [ "$rc" -eq 2 ] && { dash_json=""; return 0; }
