@@ -26,13 +26,18 @@ function fromBase64(b64: string): Uint8Array {
 
 const TWO_63 = 2 ** 63
 
+// Half of a UTF-16 pair with no other half. The engine would store U+FFFD
+// in its place.
+const LONE_SURROGATE = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/
+
 /**
  * Encodes a parameter. Integers always travel as decimal strings, so a
  * bigint keeps every bit. A JS number is an integer when it is a safe
  * integer, and a float when it has a fraction, is -0, or is too large for
  * 64-bit integers (1e21, 1e300). A whole number between 2^53 and 2^63 is
  * refused: as a number it may already have been rounded, so pass a bigint
- * for an exact integer.
+ * for an exact integer. A string with a lone surrogate is refused too: UTF-8
+ * text can't hold it.
  */
 export function encodeValue(v: InValue): WireParam {
   if (v === null || v === undefined) return { type: "null" }
@@ -56,6 +61,7 @@ export function encodeValue(v: InValue): WireParam {
       if (v === -Infinity) return { type: "float", value: "-Infinity" }
       return { type: "float", value: v }
     case "string":
+      if (LONE_SURROGATE.test(v)) throw new RangeError("a string with a lone surrogate can't be stored: UTF-8 text has no form for it")
       return { type: "text", value: v }
   }
   if (v instanceof Uint8Array) return { type: "blob", base64: toBase64(v) }

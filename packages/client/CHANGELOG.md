@@ -6,6 +6,10 @@
 
 - `wait(cursor?, { timeout, signal })` waits for the client's branch to change instead of polling it. Call it without a cursor first, then pass the cursor from each answer. Needs an engine with `GET .../wait`; an older one answers `not_found`.
 
+### Changed
+
+- A string parameter with a lone surrogate (half of a UTF-16 pair) throws a `RangeError` before any request. UTF-8 text can't hold it, so the engine used to store U+FFFD in its place.
+
 ### Fixed
 
 - A `-0` parameter is sent as `-0`. `JSON.stringify` wrote it as `0`, so the row held positive zero. A runtime without `JSON.rawJSON` refuses it with a `RangeError`.
