@@ -6,6 +6,10 @@
 
 - `wait(cursor?, { timeout, signal })` waits for the client's branch to change instead of polling it. Call it without a cursor first, then pass the cursor from each answer. Needs an engine with `GET .../wait`; an older one answers `not_found`.
 
+### Fixed
+
+- A `-0` parameter is sent as `-0`. `JSON.stringify` wrote it as `0`, so the row held positive zero. A runtime without `JSON.rawJSON` refuses it with a `RangeError`.
+
 ## 0.2.0
 
 For engines with workspaces. A workspace owns databases, buckets and tokens, and a token for one can't see anything outside it.

@@ -12,7 +12,9 @@ Lumbung uses [semantic versioning](https://semver.org). Each release is a git ta
 
 ## Unreleased
 
-Nothing yet.
+### SDK and CLI
+
+- Fixed: the SDK sends a `-0` parameter as `-0`, not `0`.
 
 ## 0.1.0 (2026-12-04)
 

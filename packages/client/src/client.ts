@@ -193,7 +193,7 @@ export class Client {
         body = opts.body as BodyInit
       } else {
         headers["content-type"] = "application/json"
-        body = JSON.stringify(opts.body)
+        body = JSON.stringify(opts.body, keepNegativeZero)
       }
     }
     const safe = opts.safe ?? method === "GET"
@@ -735,6 +735,15 @@ function metadataOf(h: Headers): Record<string, string> {
 }
 
 const enc = encodeURIComponent
+
+// JSON.stringify writes -0 as 0, which would store a float -0 as +0. Write
+// it as the literal -0 instead, or refuse it where the runtime can't.
+function keepNegativeZero(_key: string, v: unknown): unknown {
+  if (!Object.is(v, -0)) return v
+  const { rawJSON } = JSON as { rawJSON?: (text: string) => unknown }
+  if (!rawJSON) throw new RangeError("this runtime can't send -0: it has no JSON.rawJSON")
+  return rawJSON("-0")
+}
 const branchPath = (db: string, branch: string) => `/v1/databases/${enc(db)}/branches/${enc(branch)}`
 const idem = (key?: string): Record<string, string> | undefined => (key ? { "idempotency-key": key } : undefined)
 
