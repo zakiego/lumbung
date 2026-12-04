@@ -9,19 +9,17 @@ export type Value = null | number | bigint | string | Uint8Array
 /** What you can pass as a parameter. */
 export type InValue = null | undefined | boolean | number | bigint | string | Uint8Array | ArrayBuffer | Date
 
+// Spreading a whole large blob into fromCharCode would overflow the stack,
+// so the bytes go in chunks.
+const CHUNK = 0x8000
+
 function toBase64(bytes: Uint8Array): string {
-  let bin = ""
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  }
-  return btoa(bin)
+  const chunks = Array.from({ length: Math.ceil(bytes.length / CHUNK) }, (_, k) => String.fromCharCode(...bytes.subarray(k * CHUNK, (k + 1) * CHUNK)))
+  return btoa(chunks.join(""))
 }
 
 function fromBase64(b64: string): Uint8Array {
-  const bin = atob(b64)
-  const out = new Uint8Array(bin.length)
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
-  return out
+  return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
 }
 
 const TWO_63 = 2 ** 63

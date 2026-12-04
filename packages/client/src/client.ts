@@ -102,8 +102,7 @@ function statementBody(st: Statement): { sql: string; args?: WireParam[]; named?
 }
 
 function toStatement(sql: Statement, args?: InValue[] | Record<string, InValue>): Statement {
-  if (typeof sql === "string" && args !== undefined) return { sql, args }
-  return sql
+  return typeof sql === "string" ? { sql, args } : sql
 }
 
 function toResult(r: ResultOut, intMode: IntMode): Result {
@@ -740,6 +739,7 @@ function keepNegativeZero(_key: string, v: unknown): unknown {
   if (!rawJSON) throw new RangeError("this runtime can't send -0: it has no JSON.rawJSON")
   return rawJSON("-0")
 }
+
 const branchPath = (db: string, branch: string) => `/v1/databases/${enc(db)}/branches/${enc(branch)}`
 const idem = (key?: string): Record<string, string> | undefined => (key ? { "idempotency-key": key } : undefined)
 
