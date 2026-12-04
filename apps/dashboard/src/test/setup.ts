@@ -1,4 +1,4 @@
-import { cleanup } from "@testing-library/react"
+import { cleanup, configure } from "@testing-library/react"
 import { afterEach } from "vitest"
 
 declare global {
@@ -27,4 +27,14 @@ document.head.append(
   }),
 )
 
-afterEach(cleanup)
+// ui-sdk copies messages into a hidden live region 100ms after they show, so a
+// text query could find the field error twice depending on how fast the runner
+// is. Text queries skip the region; tests that check an announcement use
+// getByRole("status"). The region outlives cleanup, so it goes too, or one
+// test's announcement would still be there in the next.
+configure({ defaultIgnore: "script, style, [data-ui-sdk-announcer]" })
+
+afterEach(() => {
+  cleanup()
+  for (const region of document.querySelectorAll("[data-ui-sdk-announcer]")) region.remove()
+})
