@@ -15,6 +15,7 @@ Lumbung uses [semantic versioning](https://semver.org). Each release is a git ta
 ### SDK and CLI
 
 - Fixed: the SDK sends a `-0` parameter as `-0`, not `0`.
+- Fixed: a column named `__proto__` is a key in the SDK's `result.rows`, not dropped.
 
 ## 0.1.0 (2026-12-04)
 

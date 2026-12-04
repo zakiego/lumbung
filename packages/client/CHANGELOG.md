@@ -9,6 +9,7 @@
 ### Fixed
 
 - A `-0` parameter is sent as `-0`. `JSON.stringify` wrote it as `0`, so the row held positive zero. A runtime without `JSON.rawJSON` refuses it with a `RangeError`.
+- A column named `__proto__` is a key in `result.rows`. It used to be dropped from every row.
 
 ## 0.2.0
 
