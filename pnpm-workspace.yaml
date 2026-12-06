@@ -9,5 +9,9 @@ allowBuilds:
   sharp: true
   workerd: true
 
+# @tanstack/oracles is a preview release, newer than the minimum release age.
+minimumReleaseAgeExclude:
+  - '@tanstack/oracles@0.0.1'
+
 # New dependencies are saved with exact versions.
 saveExact: true

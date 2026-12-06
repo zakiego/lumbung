@@ -32,7 +32,7 @@ With Drizzle, use `@lumbung/client/drizzle`; see [Use with Drizzle](/docs/guides
 | `workspace` | string | the token's own | The [workspace](/docs/concepts/workspaces/) to act in, by name or id. Only an instance token needs it; without it, an instance token acts in the default workspace. |
 | `database` | string | | Database name or id for `query` and `batch`. |
 | `branch` | string | the default branch | Branch name or id. |
-| `intMode` | `"number"`, `"bigint"`, `"string"` | `"number"` | How integers come back. `"number"` throws a `RangeError` for an integer past 2^53 instead of rounding it. |
+| `intMode` | `"number"`, `"bigint"`, `"string"` | `"number"` | How integers come back. `"number"` throws a `RangeError` for an integer past 2^53 - 1 in size instead of rounding it. |
 | `fetch` | `typeof fetch` | `globalThis.fetch` | A fetch to use, for tests or custom agents. |
 | `headers` | object | | Extra headers on every request. |
 | `retries` | number | `2` | Retries for safe reads only (see below). |
@@ -71,8 +71,8 @@ A `Result` has:
 | `columnTypes` | `string[]` | Declared types, `""` for expressions. |
 | `rows` | `Record<string, Value>[]` | Rows as objects. With repeated names the last column wins; use `values`. |
 | `values` | `Value[][]` | Rows as arrays in column order. |
-| `rowsAffected` | `number` | Rows changed by an INSERT, UPDATE or DELETE. |
-| `lastInsertRowid` | `bigint` | The last inserted rowid, or `0n`. |
+| `rowsAffected` | `number` | Rows this statement changed with an INSERT, UPDATE or DELETE, or `0`. |
+| `lastInsertRowid` | `bigint` | The rowid of the last row this statement inserted, or `0n`. |
 
 ## Values
 
@@ -84,7 +84,7 @@ A `Result` has:
 | TEXT | `string` | `string`, `Date` (as an ISO string) |
 | BLOB | `Uint8Array` | `Uint8Array`, `ArrayBuffer` |
 
-Integers travel as decimal strings, so a `bigint` keeps every bit. A whole JS number between 2^53 and 2^63 is refused with a `RangeError`: as a number it may already have been rounded, so pass a `bigint` for an exact integer. See [Value encoding](/docs/reference/value-encoding/).
+Integers travel as decimal strings, so a `bigint` keeps every bit. A whole JS number from 2^53 to 2^63 in size that fits in a 64-bit integer, -2^63 included, is refused with a `RangeError`: as a number it may already have been rounded, so pass a `bigint` for an exact integer. These are refused with a `RangeError` too: NaN, an invalid `Date`, a `bigint` that doesn't fit in 64 bits, a string with a lone surrogate (half of a UTF-16 pair, which UTF-8 text can't hold), and `-0` on a runtime without `JSON.rawJSON`. A value of any other type, such as a `Map` or an `Int8Array`, throws a `TypeError` that names it. See [Value encoding](/docs/reference/value-encoding/).
 
 ## Errors
 
