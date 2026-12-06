@@ -12,6 +12,10 @@ Lumbung uses [semantic versioning](https://semver.org). Each release is a git ta
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.2.0 (2026-12-07)
+
 ### SDK and CLI
 
 - Changed: the SDK refuses a string parameter with a lone surrogate with a `RangeError`, instead of storing U+FFFD. ([#86](https://github.com/zakiego/lumbung/pull/86))
