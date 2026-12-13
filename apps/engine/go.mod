@@ -1,6 +1,6 @@
 module github.com/zakiego/lumbung/apps/engine
 
-go 1.27.4
+go 1.27.5
 
 tool (
 	golang.org/x/vuln/cmd/govulncheck
