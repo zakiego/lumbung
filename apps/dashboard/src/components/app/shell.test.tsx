@@ -8,7 +8,7 @@ import { toast } from "@/components/ui/toast"
 import { createWorkspace } from "@/fns/workspaces"
 import type { Role } from "@/lib/roles"
 import type { Person, WorkspaceInfo } from "@/lib/workspace"
-import { unnamedSearchDialog, unnamedSidebarScroll } from "@/test/known-bugs"
+import { unnamedSearchDialog } from "@/test/known-bugs"
 import { type Place, renderWithRouter } from "@/test/router"
 import { lastUiSdkWarning, settle } from "@/test/ui-sdk"
 import * as worst from "@/test/worst-case"
@@ -587,9 +587,9 @@ describe("LoneShell", () => {
 describe("an agent", () => {
   const onPage = () => agent.snapshot().filter((e) => !e.offPage && e.component !== "more")
 
-  // Every control has a name, but for the sidebar's scroll area: see the test.fails below.
+  // Every control in the shell has a name.
   function named() {
-    const entries = onPage().filter((e) => !unnamedSidebarScroll(e))
+    const entries = onPage()
     for (const entry of entries) expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy()
     return entries
   }
@@ -656,11 +656,6 @@ describe("an agent", () => {
     const result = await agent.act({ steps: [{ ref: "Switch workspace", action: "press", args: ["agents"] }] })
     expect(result.ok, result.error?.message).toBe(true)
     await waitFor(() => expect(router.state.location.pathname).toBe("/w/agents"))
-  })
-
-  test.fails("finds every component in the sidebar by name (source bug: the sidebar's ScrollArea at shell.tsx:126 has no label)", async () => {
-    await shell("owner")
-    for (const entry of onPage().filter((e) => e.component === "scroll-area")) expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy()
   })
 
   test.fails("finds the search dialog by name on a page with a header (source bug: with the header's second trigger the closed dialog has no name)", async () => {
