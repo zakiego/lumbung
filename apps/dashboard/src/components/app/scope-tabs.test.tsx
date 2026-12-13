@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { createAgent } from "@ui-sdk/react/agent"
 import { expect, test } from "vitest"
 import type { WorkspaceInfo } from "@/lib/workspace"
-import { unnamedSearchDialog, unnamedSidebarScroll } from "@/test/known-bugs"
+import { unnamedSearchDialog } from "@/test/known-bugs"
 import { renderWithRouter } from "@/test/router"
 import { type Scope, ScopeFrame } from "./scope-tabs"
 import { AppShell } from "./shell"
@@ -75,8 +75,8 @@ const onPage = () => agent.snapshot().filter((e) => !e.offPage && e.component !=
 
 test("an agent finds the scope tabs by name and sees both scopes", async () => {
   await frame(true)
-  // Every control has a name, but for two in the shell around the page: see the test.fails in shell.test.tsx.
-  const entries = onPage().filter((e) => !unnamedSidebarScroll(e) && !unnamedSearchDialog(e))
+  // Every control has a name, but for the search dialog in the shell around the page: see the test.fails in shell.test.tsx.
+  const entries = onPage().filter((e) => !unnamedSearchDialog(e))
   for (const entry of entries) expect(entry.label, `${entry.component} ${entry.ref} has no name`).toBeTruthy()
   const tabs = entries.find((e) => e.label === "Tokens scope")!
   expect(tabs.component).toBe("tabs")
