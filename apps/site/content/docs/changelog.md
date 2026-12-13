@@ -12,6 +12,10 @@ Lumbung uses [semantic versioning](https://semver.org). Each release is a git ta
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.2.1 (2026-12-14)
+
 ### Self-hosting
 
 - Fixed: the engine is built with Go 1.27.5, which fixes several net/http security issues in 1.27.4. ([#94](https://github.com/zakiego/lumbung/pull/94))
