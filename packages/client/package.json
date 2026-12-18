@@ -35,8 +35,8 @@
     }
   },
   "devDependencies": {
-    "@tanstack/oracles": "0.0.1",
-    "@types/node": "26.6.11",
+    "@tanstack/oracles": "0.0.7",
+    "@types/node": "26.6.12",
     "drizzle-orm": "0.45.4",
     "fast-check": "4.11.0",
     "typescript": "7.0.2",
