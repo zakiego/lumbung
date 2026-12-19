@@ -1,8 +1,8 @@
-import { remarkAdmonition } from "fumadocs-core/mdx-plugins"
 import { createGetUrl, loader } from "fumadocs-core/source"
 import { metaSchema, pageSchema } from "fumadocs-core/source/schema"
 import { applyMdxPreset } from "fumadocs-mdx/config"
 import { defineDocs } from "fumadocs-mdx/macro"
+import { remarkAdmonition } from "./remark-admonition"
 
 const docs = defineDocs({
   dir: "content/docs",
@@ -12,11 +12,8 @@ const docs = defineDocs({
     async: false,
     schema: pageSchema,
     mdxOptions: applyMdxPreset({
-      // `:::note` blocks become Callouts. Each fence line is its own
-      // paragraph, so leave a blank line after `:::note` and before `:::`.
-      // Not remark-directive with remarkDirectiveAdmonition: that also reads
-      // `:name` in prose (the generated MCP reference has "(:name, @name,
-      // $name)") as a directive and drops it.
+      // `:::note` blocks become Callouts (lib/remark-admonition.ts says why
+      // it isn't remark-directive).
       remarkPlugins: [remarkAdmonition],
       // Screenshots keep their /docs/screenshots/ URL, so the theme swap in
       // globals.css and the Markdown copies can match them by name.
