@@ -1,22 +1,23 @@
 // Open Graph cards, rendered at build time: satori lays the card out as SVG
 // (text as paths), sharp turns it into a PNG. Satori reads WOFF but not WOFF2,
-// so the static @fontsource packages supply the fonts.
+// and @fontsource/inter 6 ships only WOFF2, so the 5.3.2 WOFF cuts live in
+// lib/og-fonts (OFL, see OFL.txt there).
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import satori from "satori"
 import sharp from "sharp"
 import { dark, markPath } from "./site"
 
-// Read from the site's own node_modules (the build runs in apps/site). Not
+// Read relative to the site (the build runs in apps/site). Not
 // require.resolve: the bundler can't follow a module path it only sees at run
 // time.
-const font = (file: string) => readFile(join(process.cwd(), "node_modules", file))
+const font = (file: string) => readFile(join(process.cwd(), "lib/og-fonts", file))
 
 let fonts: Promise<Parameters<typeof satori>[1]["fonts"]> | undefined
 function loadFonts() {
   fonts ??= Promise.all([
-    font("@fontsource/inter/files/inter-latin-400-normal.woff"),
-    font("@fontsource/inter/files/inter-latin-500-normal.woff"),
+    font("inter-latin-400-normal.woff"),
+    font("inter-latin-500-normal.woff"),
   ]).then(([regular, medium]) => [
     { name: "Inter", data: regular, weight: 400 as const, style: "normal" as const },
     { name: "Inter", data: medium, weight: 500 as const, style: "normal" as const },
